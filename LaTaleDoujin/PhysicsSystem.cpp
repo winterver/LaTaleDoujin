@@ -122,7 +122,7 @@ std::vector<std::pair<Entity*, Body*>>& PhysicsSystem::BroadPhase()
     bool changed = insertion_sort_changed(
         mEndpoints.begin(),
         mEndpoints.end(),
-        [](auto& a, auto& b)
+        [] (auto& a, auto& b)
         {
             return a.GetX() < b.GetX();
         }

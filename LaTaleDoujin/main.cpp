@@ -1,16 +1,31 @@
 ﻿#include "GameApplication.h"
 #include "GameScene.h"
-#include <tchar.h>
 #include <WICTextureLoader.h>
+#include <SimpleMath.h>
 
-#include "PhysicsSystem.h"
-#include "Player.h"
+#include "entt.hpp"
 #include "DebugBatch.h"
 
 #include <iostream>
+#include <tchar.h>
 
 using namespace DirectX;
+using namespace DirectX::SimpleMath;
 using Key = Keyboard::Keys;
+
+struct Position : Vector2 { using Vector2::Vector2; };
+struct Velocity : Vector2 { using Vector2::Vector2; };
+struct BoxCollider : Vector2 { using Vector2::Vector2; };
+struct DebugBox { bool IsSolid{}; };
+
+struct Oneway { int _dummy; };
+struct Gravity {};
+struct Player {};
+
+struct Sprite {
+    ID3D11ShaderResourceView* Image{};
+    float LayerDepth{};
+};
 
 class TestScene : public GameScene
 {
@@ -18,44 +33,76 @@ public:
     TestScene(GameApplication* game) : GameScene(game) { }
 
 protected:
-    unique_ptr<PhysicsSystem> mPhysicsSystem;
-    unique_ptr<Player> mPlayer;
     unique_ptr<DebugBatch> mDebugBatch;
-
     ComPtr<ID3D11ShaderResourceView> mIrisTexture;
+    entt::registry mWorld;
+    entt::entity mPlayer{};
 
     void InitScene() override
     {
         GameScene::InitScene();
 
-        mPhysicsSystem = make_unique<PhysicsSystem>();
-        auto ground1 = mPhysicsSystem->CreatePlatform(Vector2(0, 825), Vector2(1600, 50));
-        auto ground2 = mPhysicsSystem->CreatePlatform(Vector2(800, 660), Vector2(800, 90), true);
-        auto ground3 = mPhysicsSystem->CreatePlatform(Vector2(1200, 50), Vector2(50, 800));
-        auto ground4 = mPhysicsSystem->CreatePlatform(Vector2(-10, 0), Vector2(10, 900));
-
-        auto playerEntity = mPhysicsSystem->CreateEntity(Vector2(200, 450), Vector2(32, 75));
-        mPlayer = make_unique<Player>(playerEntity);
-
         mDebugBatch = make_unique<DebugBatch>(Device());
-        mDebugBatch->PutSolidRect(ground1->Position, ground1->Size);
-        mDebugBatch->PutHollowRect(ground2->Position, ground2->Size, Vector4(0, 0, 1, 1));
-        mDebugBatch->PutHollowRect(ground3->Position, ground3->Size);
-        mDebugBatch->UpdateScene();
 
         ThrowIfFailed(CreateWICTextureFromFile(Device(), nullptr, _T("Resource/IRIS.PNG"), nullptr, &mIrisTexture));
+
+        auto ground1 = mWorld.create();
+        auto ground2 = mWorld.create();
+        auto ground3 = mWorld.create();
+        auto ground4 = mWorld.create();
+        mWorld.emplace<Position>(ground1, Position(0, 825));
+        mWorld.emplace<Position>(ground2, Position(800, 660));
+        mWorld.emplace<Position>(ground3, Position(1200, 50));
+        mWorld.emplace<Position>(ground4, Position(-10, 0));
+        mWorld.emplace<BoxCollider>(ground1, BoxCollider(1600, 50));
+        mWorld.emplace<BoxCollider>(ground2, BoxCollider(800, 90));
+        mWorld.emplace<BoxCollider>(ground3, BoxCollider(50, 800));
+        mWorld.emplace<BoxCollider>(ground4, BoxCollider(10, 900));
+        mWorld.emplace<DebugBox>(ground1, true);
+        mWorld.emplace<DebugBox>(ground2);
+        mWorld.emplace<DebugBox>(ground3);
+        mWorld.emplace<Oneway>(ground2);
+
+        auto iris1 = mWorld.create();
+        auto iris2 = mWorld.create();
+        mWorld.emplace<Position>(iris1, Position(0, 0));
+        mWorld.emplace<Position>(iris2, Position(100, 100));
+        mWorld.emplace<Sprite>(iris1, mIrisTexture.Get());
+        mWorld.emplace<Sprite>(iris2, mIrisTexture.Get());
+
+        mPlayer = mWorld.create();
+        mWorld.emplace<Position>(mPlayer, Position(200, 450));
+        mWorld.emplace<BoxCollider>(mPlayer, BoxCollider(64, 150));
+        mWorld.emplace<Velocity>(mPlayer);
+        mWorld.emplace<Gravity>(mPlayer);
+        mWorld.emplace<Player>(mPlayer);
+
+        mWorld.view<Position, BoxCollider, DebugBox>().each(
+            [&] (const auto& entity, const auto& position, const auto& size, const auto& debug)
+            {
+                auto ptr = mWorld.try_get<Oneway>(entity);
+                auto color = ptr ? Vector4(0, 0, 1, 1) : Vector4(1, 1, 1, 1);
+                if (debug.IsSolid)
+                    mDebugBatch->PutSolidRect(position, size, color);
+                else
+                    mDebugBatch->PutHollowRect(position, size, color);
+            }
+        );
+        mDebugBatch->UpdateScene();
     }
 
     void UpdateScene() override
     {
         GameScene::UpdateScene();
 
+        /*
         mPlayer->Update();
         if (mGame->IsKeyDown(Key::Right)) { mPlayer->MoveRight(); }
         if (mGame->IsKeyDown(Key::Left)) { mPlayer->MoveLeft(); }
         if (mGame->IsKeyHit(Key::Space)) { mPlayer->Jump(mGame->IsKeyDown(Key::Down)); }
 
         mPhysicsSystem->Update(Timer()->DeltaTime());
+        */
     }
 
     void DrawScene() override
@@ -66,18 +113,19 @@ protected:
         Context()->ClearDepthStencilView(DepthStencilView(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
 
         static float a = 0;
-        //a += mTimer.DeltaTime();
+        //a += Timer()->DeltaTime();
 
         float cx = 1600 / 2;
         float cy = 900 / 2;
 
-        float x = cx - (cx * cos(a) - cy * sin(a));
-        float y = cy - (cx * sin(a) + cy * cos(a));
+        float x = cx * cos(a) - cy * sin(a);
+        float y = cx * sin(a) + cy * cos(a);
 
-        auto player = mPlayer->GetEntity();
+        auto position = mWorld.get<Position>(mPlayer);
+        auto size = mWorld.get<BoxCollider>(mPlayer);
 
         auto view = XMMatrixLookToLH(
-            player->Position - Vector2(800, 450) + Vector3(x, y, 0),
+            position + size/2 - Vector3(x, y, 0),
             Vector3(0, 0, 1),
             Vector3(sin(-a), cos(-a), 0));
 
@@ -89,8 +137,12 @@ protected:
             mCommonStates->CullNone(),
             nullptr, view);
 
-        mSpriteBatch->Draw(mIrisTexture.Get(), Vector2(0, 0), nullptr, Colors::White, 0, Vector2(), 1, SpriteEffects_None, 0);
-        mSpriteBatch->Draw(mIrisTexture.Get(), Vector2(100, 100), nullptr, Colors::White, 0, Vector2(), 1, SpriteEffects_None, 0);
+        mWorld.view<Sprite, Position>().each(
+            [&] (const auto& sprite, const auto& position)
+            {
+                mSpriteBatch->Draw(sprite.Image, position, nullptr, Colors::White, 0, Vector2(), 1, SpriteEffects_None, sprite.LayerDepth);
+            }
+        );
 
         mSpriteBatch->End();
 
@@ -98,7 +150,9 @@ protected:
         Context()->OMSetDepthStencilState(mCommonStates->DepthDefault(), 0);
         Context()->RSSetState(mCommonStates->CullNone());
         mDebugBatch->DrawScene(view);
-        mDebugBatch->DrawHollowSprite(player->Position - player->HalfSize, player->HalfSize * 2, Vector4(1, 1, 1, 1), 0, view);
+
+        // draw player
+        mDebugBatch->DrawHollowSprite(position, size, Vector4(1, 1, 1, 1), 0, view);
 
         SwapChain()->Present(0, 0);
     }
