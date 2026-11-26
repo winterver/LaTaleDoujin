@@ -5,7 +5,7 @@
 
 class PhysicsSystem;
 class Player;
-class DebugBatch;
+class debug_batch;
 
 class LaTaleDoujin : public D3D11Application
 {
@@ -28,5 +28,5 @@ private:
 
     unique_ptr<PhysicsSystem> mPhysicsSystem;
     unique_ptr<Player> mPlayer;
-    unique_ptr<DebugBatch> mDebugBatch;
+    unique_ptr<debug_batch> mDebugBatch;
 };

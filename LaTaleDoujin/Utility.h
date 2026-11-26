@@ -39,7 +39,7 @@ private:
 
 #define SAFE_RELEASE(p) if (p) (p)->Release()
 
-inline void ThrowIfFailed(HRESULT hr)
+inline void throw_if_failed(HRESULT hr)
 {
     if (FAILED(hr))
     {

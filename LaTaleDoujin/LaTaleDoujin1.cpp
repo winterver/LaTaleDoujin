@@ -31,7 +31,7 @@ void LaTaleDoujin::InitScene()
     auto playerEntity = mPhysicsSystem->CreateEntity(Vector2(200, 450), Vector2(32, 75));
     mPlayer = make_unique<Player>(playerEntity);
 
-    mDebugBatch = make_unique<DebugBatch>(mDevice.Get());
+    mDebugBatch = make_unique<debug_batch>(mDevice.Get());
     mDebugBatch->PutSolidRect(ground1->Position, ground1->Size);
     mDebugBatch->PutHollowRect(ground2->Position, ground2->Size, Vector4(0, 0, 1, 1));
     mDebugBatch->PutHollowRect(ground3->Position, ground3->Size);

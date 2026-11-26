@@ -137,16 +137,16 @@
   <ItemGroup>
     <None Include="D3D11Application1.cpp" />
     <None Include="D3D11Application2.cpp" />
-    <ClCompile Include="D3D11Application.cpp" />
-    <ClCompile Include="DebugBatch.cpp" />
+    <ClCompile Include="d3d11_application.cpp" />
+    <ClCompile Include="debug_batch.cpp" />
     <None Include="ImageLoader.cpp" />
-    <ClCompile Include="GameApplication.cpp" />
-    <ClCompile Include="GameScene.cpp" />
+    <ClCompile Include="game_application.cpp" />
+    <ClCompile Include="game_scene.cpp" />
     <None Include="LaTaleDoujin1.cpp" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="PhysicsSystem.cpp" />
-    <ClCompile Include="Player.cpp" />
-    <ClCompile Include="SysTimer.cpp" />
+    <None Include="PhysicsSystem.cpp" />
+    <None Include="Player.cpp" />
+    <ClCompile Include="sys_timer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\DirectXTK-may2026\DirectXTK_Desktop_2022.vcxproj">
@@ -156,17 +156,17 @@
   <ItemGroup>
     <None Include="D3D11Application1.h" />
     <None Include="D3D11Application2.h" />
-    <ClInclude Include="D3D11Application.h" />
-    <ClInclude Include="DebugBatch.h" />
+    <ClInclude Include="d3d11_application.h" />
+    <ClInclude Include="debug_batch.h" />
     <None Include="ImageLoader.h" />
     <ClInclude Include="entt.hpp" />
-    <ClInclude Include="GameApplication.h" />
-    <ClInclude Include="GameScene.h" />
+    <ClInclude Include="game_application.h" />
+    <ClInclude Include="game_scene.h" />
     <ClInclude Include="PhysicsSystem.h" />
     <ClInclude Include="Player.h" />
-    <ClInclude Include="Utility.h" />
+    <ClInclude Include="utility.h" />
     <None Include="LaTaleDoujin1.h" />
-    <ClInclude Include="SysTimer.h" />
+    <ClInclude Include="sys_timer.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

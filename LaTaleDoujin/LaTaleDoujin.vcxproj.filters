@@ -27,25 +27,19 @@
     <ClCompile Include="main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="PhysicsSystem.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Player.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="D3D11Application.cpp">
+    <ClCompile Include="d3d11_application.cpp">
       <Filter>Source Files\Wrapper</Filter>
     </ClCompile>
-    <ClCompile Include="DebugBatch.cpp">
+    <ClCompile Include="debug_batch.cpp">
       <Filter>Source Files\Wrapper</Filter>
     </ClCompile>
-    <ClCompile Include="SysTimer.cpp">
+    <ClCompile Include="sys_timer.cpp">
       <Filter>Source Files\Wrapper</Filter>
     </ClCompile>
-    <ClCompile Include="GameApplication.cpp">
+    <ClCompile Include="game_application.cpp">
       <Filter>Source Files\Wrapper</Filter>
     </ClCompile>
-    <ClCompile Include="GameScene.cpp">
+    <ClCompile Include="game_scene.cpp">
       <Filter>Source Files\Wrapper</Filter>
     </ClCompile>
   </ItemGroup>
@@ -56,22 +50,22 @@
     <ClInclude Include="Player.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="D3D11Application.h">
+    <ClInclude Include="d3d11_application.h">
       <Filter>Header Files\Wrapper</Filter>
     </ClInclude>
-    <ClInclude Include="DebugBatch.h">
+    <ClInclude Include="debug_batch.h">
       <Filter>Header Files\Wrapper</Filter>
     </ClInclude>
-    <ClInclude Include="SysTimer.h">
+    <ClInclude Include="sys_timer.h">
       <Filter>Header Files\Wrapper</Filter>
     </ClInclude>
-    <ClInclude Include="GameApplication.h">
+    <ClInclude Include="game_application.h">
       <Filter>Header Files\Wrapper</Filter>
     </ClInclude>
-    <ClInclude Include="GameScene.h">
+    <ClInclude Include="game_scene.h">
       <Filter>Header Files\Wrapper</Filter>
     </ClInclude>
-    <ClInclude Include="Utility.h">
+    <ClInclude Include="utility.h">
       <Filter>Header Files\Wrapper</Filter>
     </ClInclude>
     <ClInclude Include="entt.hpp">
@@ -101,6 +95,12 @@
       <Filter>Unused</Filter>
     </None>
     <None Include="LaTaleDoujin1.h">
+      <Filter>Unused</Filter>
+    </None>
+    <None Include="Player.cpp">
+      <Filter>Unused</Filter>
+    </None>
+    <None Include="PhysicsSystem.cpp">
       <Filter>Unused</Filter>
     </None>
   </ItemGroup>
