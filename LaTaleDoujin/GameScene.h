@@ -27,7 +27,7 @@ protected:
     PROPERTY(renderTargetView, game_->renderTargetView())
     PROPERTY(depthStencilView, game_->depthStencilView())
 
-    unique_ptr<CommonStates> commonStates_;
-    unique_ptr<SpriteBatch> spriteBatch_;
+    unique_ptr<CommonStates> m_commonStates;
+    unique_ptr<SpriteBatch> m_spriteBatch;
 };
 

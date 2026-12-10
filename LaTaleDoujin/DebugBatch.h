@@ -25,18 +25,18 @@ private:
     void prepare(Matrix transform, Vector4 color);
 
 private:
-    ComPtr<ID3D11Device> device_;
-    ComPtr<ID3D11DeviceContext> context_;
-    ComPtr<ID3D11VertexShader> vertexShader_;
-    ComPtr<ID3D11PixelShader> pixelShader_;
-    ComPtr<ID3D11InputLayout> layout_;
+    ComPtr<ID3D11Device> m_device;
+    ComPtr<ID3D11DeviceContext> m_context;
+    ComPtr<ID3D11VertexShader> m_vertexShader;
+    ComPtr<ID3D11PixelShader> m_pixelShader;
+    ComPtr<ID3D11InputLayout> m_layout;
 
-    struct { Matrix MVP; Vector4 color; } constants_;
-    ComPtr<ID3D11Buffer> constantBuffer_;
+    struct { Matrix MVP; Vector4 color; } m_constants;
+    ComPtr<ID3D11Buffer> m_constantBuffer;
 
-    std::vector<float> lines_;
-    std::vector<float> solids_;
-    ComPtr<ID3D11Buffer> lineBuffer_;
-    ComPtr<ID3D11Buffer> solidBuffer_;
+    std::vector<float> m_lines;
+    std::vector<float> m_solids;
+    ComPtr<ID3D11Buffer> m_lineBuffer;
+    ComPtr<ID3D11Buffer> m_solidBuffer;
 };
 

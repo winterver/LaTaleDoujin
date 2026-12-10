@@ -17,10 +17,10 @@ public:
     void tick();
 
 private:
-    HANDLE timer_;
-    INT64 totalTime_ = 0;
-    INT64 lastTime_ = 0;
-    INT64 interval_ = 0;
-    float deltaTime_ = 0;
+    HANDLE m_timer;
+    INT64 m_totalTime = 0;
+    INT64 m_lastTime = 0;
+    INT64 m_interval = 0;
+    float m_deltaTime = 0;
 };
 

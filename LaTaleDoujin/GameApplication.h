@@ -18,9 +18,9 @@ protected:
     void changeScene(unique_ptr<GameScene> scene);
 
 private:
-    unique_ptr<GameScene> currentScene_;
-    unique_ptr<GameScene> nextScene_;
-    unique_ptr<std::thread> loader_;
-    bool finished_{};
+    unique_ptr<GameScene> m_currentScene;
+    unique_ptr<GameScene> m_nextScene;
+    unique_ptr<std::thread> m_loader;
+    bool m_finished{};
 };
 

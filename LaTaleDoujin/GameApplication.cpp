@@ -15,34 +15,34 @@ void GameApplication::initScene()
 
 void GameApplication::updateScene()
 {
-    if (nextScene_)
+    if (m_nextScene)
     {
-        if (!loader_)
+        if (!m_loader)
         {
-            (loader_ = make_unique<std::thread>([&] {
-                nextScene_->initScene();
-                finished_ = true;
+            (m_loader = make_unique<std::thread>([&] {
+                m_nextScene->initScene();
+                m_finished = true;
             }))->detach();
         }
-        else if (finished_)
+        else if (m_finished)
         {
-            currentScene_ = std::move(nextScene_);
-            finished_ = false;
-			loader_.reset();
+            m_currentScene = std::move(m_nextScene);
+            m_finished = false;
+			m_loader.reset();
         }
     }
 
-    if (currentScene_)
-        currentScene_->updateScene();
+    if (m_currentScene)
+        m_currentScene->updateScene();
 }
 
 void GameApplication::drawScene()
 {
-    if (currentScene_)
-        currentScene_->drawScene();
+    if (m_currentScene)
+        m_currentScene->drawScene();
 }
 
 void GameApplication::changeScene(unique_ptr<GameScene> scene)
 {
-    nextScene_ = std::move(scene);
+    m_nextScene = std::move(scene);
 }

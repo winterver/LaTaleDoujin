@@ -11,8 +11,8 @@ GameScene::~GameScene() = default;
 
 void GameScene::initScene()
 {
-    commonStates_ = make_unique<CommonStates>(device());
-    spriteBatch_ = make_unique<SpriteBatch>(context());
+    m_commonStates = make_unique<CommonStates>(device());
+    m_spriteBatch = make_unique<SpriteBatch>(context());
 }
 
 void GameScene::updateScene()
