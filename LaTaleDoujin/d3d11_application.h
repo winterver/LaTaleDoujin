@@ -6,7 +6,7 @@
 #include <Keyboard.h>
 #include <Mouse.h>
 
-class d3d11_application
+class D3D11Application
 {
     using Keyboard = DirectX::Keyboard;
     using Mouse = DirectX::Mouse;
@@ -14,49 +14,49 @@ class d3d11_application
     using Tracker = Keyboard::KeyboardStateTracker;
 
 public:
-    d3d11_application(const TCHAR* title, int width, int height);
-    ~d3d11_application();
+    D3D11Application(const TCHAR* title, int width, int height);
+    ~D3D11Application();
 
     bool init();
     int run();
 
-    bool is_key_down(Key key);
-    bool is_key_hit(Key key);
+    bool keyDown(Key key);
+    bool keyHit(Key key);
 
 	PROPERTY(timer, &timer_)
     PROPERTY(device, device_.Get())
     PROPERTY(context, context_.Get())
     PROPERTY(swapchain, swapchain_.Get())
-    PROPERTY(render_target_view, render_target_view_.Get())
-    PROPERTY(depth_stencil_view, depth_stencil_view_.Get())
+    PROPERTY(renderTargetView, renderTargetView_.Get())
+    PROPERTY(depthStencilView, depthStencilView_.Get())
 
 protected:
-    virtual void init_scene();
-    virtual void update_scene();
-    virtual void draw_scene();
+    virtual void initScene();
+    virtual void updateScene();
+    virtual void drawScene();
 
 private:
-    bool init_window();
-    bool init_direct3d();
-    void on_resize();
+    bool initWindow();
+    bool initDirect3d();
+    void handleResize();
 
 protected:
     const TCHAR* title_;
     int width_;
     int height_;
 
-    HWND hwnd_ = nullptr;
-    UINT msaa_quality_ = 0;
-    bool enable_msaa_ = true;
+    HWND hWnd_ = nullptr;
+    UINT msaaQuality_ = 0;
+    bool enableMsaa_ = true;
 
-    sys_timer timer_;
+    SysTimer timer_;
 
     ComPtr<ID3D11Device> device_;
     ComPtr<ID3D11DeviceContext> context_;
     ComPtr<IDXGISwapChain> swapchain_;
 
-    ComPtr<ID3D11RenderTargetView> render_target_view_;
-    ComPtr<ID3D11DepthStencilView> depth_stencil_view_;
+    ComPtr<ID3D11RenderTargetView> renderTargetView_;
+    ComPtr<ID3D11DepthStencilView> depthStencilView_;
     D3D11_VIEWPORT viewport_ = { };
 
     unique_ptr<Keyboard> keyboard_;

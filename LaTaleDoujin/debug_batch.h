@@ -6,20 +6,20 @@
 
 using namespace DirectX::SimpleMath;
 
-class debug_batch
+class DebugBatch
 {
 public:
-    debug_batch(ID3D11Device* device);
+    DebugBatch(ID3D11Device* device);
 
-    void put_line(Vector2 point1, Vector2 point2, Vector4 color = Vector4(1, 1, 1, 1), float depth = 0);
-    void put_hollow_rect(Vector2 position, Vector2 size, Vector4 color = Vector4(1, 1, 1, 1), float depth = 0);
-    void put_solid_rect(Vector2 position, Vector2 size, Vector4 color = Vector4(1, 1, 1, 1), float depth = 0);
-    void clear_scene();
-    void update_scene();
+    void putLine(Vector2 point1, Vector2 point2, Vector4 color = Vector4(1, 1, 1, 1), float depth = 0);
+    void putHollowRect(Vector2 position, Vector2 size, Vector4 color = Vector4(1, 1, 1, 1), float depth = 0);
+    void putSolidRect(Vector2 position, Vector2 size, Vector4 color = Vector4(1, 1, 1, 1), float depth = 0);
+    void clearScene();
+    void updateScene();
 
-    void draw_scene(Matrix transform = DirectX::XMMatrixIdentity());
-    void draw_hollow_sprite(Vector2 position, Vector2 size, Vector4 color = Vector4(1, 1, 1, 1), float depth = 0, Matrix transform = DirectX::XMMatrixIdentity());
-    void draw_solid_sprite(Vector2 position, Vector2 size, Vector4 color = Vector4(1, 1, 1, 1), float depth = 0, Matrix transform = DirectX::XMMatrixIdentity());
+    void drawScene(Matrix transform = DirectX::XMMatrixIdentity());
+    void drawHollowSprite(Vector2 position, Vector2 size, Vector4 color = Vector4(1, 1, 1, 1), float depth = 0, Matrix transform = DirectX::XMMatrixIdentity());
+    void drawSolidSprite(Vector2 position, Vector2 size, Vector4 color = Vector4(1, 1, 1, 1), float depth = 0, Matrix transform = DirectX::XMMatrixIdentity());
 
 private:
     void prepare(Matrix transform, Vector4 color);
@@ -27,16 +27,16 @@ private:
 private:
     ComPtr<ID3D11Device> device_;
     ComPtr<ID3D11DeviceContext> context_;
-    ComPtr<ID3D11VertexShader> vertex_shader_;
-    ComPtr<ID3D11PixelShader> pixel_shader_;
+    ComPtr<ID3D11VertexShader> vertexShader_;
+    ComPtr<ID3D11PixelShader> pixelShader_;
     ComPtr<ID3D11InputLayout> layout_;
 
-    struct { Matrix MVP; Vector4 Color; } constants_;
-    ComPtr<ID3D11Buffer> constant_buffer_;
+    struct { Matrix MVP; Vector4 color; } constants_;
+    ComPtr<ID3D11Buffer> constantBuffer_;
 
     std::vector<float> lines_;
     std::vector<float> solids_;
-    ComPtr<ID3D11Buffer> line_buffer_;
-    ComPtr<ID3D11Buffer> solid_buffer_;
+    ComPtr<ID3D11Buffer> lineBuffer_;
+    ComPtr<ID3D11Buffer> solidBuffer_;
 };
 

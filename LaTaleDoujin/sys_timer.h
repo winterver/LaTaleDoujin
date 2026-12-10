@@ -1,26 +1,26 @@
 ﻿#pragma once
 #include <Windows.h>
 
-class sys_timer
+class SysTimer
 {
 public:
-    sys_timer();
-    ~sys_timer();
+    SysTimer();
+    ~SysTimer();
 
-    float delta_time();
-    INT64 get_time();
+    float deltaTime();
+    INT64 getTime();
 
-    void set_framerate(int framerate);
-    INT64 get_interval();
+    void setFramerate(int framerate);
+    INT64 getInterval();
 
     void sync();
     void tick();
 
 private:
     HANDLE timer_;
-    INT64 total_time_ = 0;
-    INT64 last_time_ = 0;
+    INT64 totalTime_ = 0;
+    INT64 lastTime_ = 0;
     INT64 interval_ = 0;
-    float delta_time_ = 0;
+    float deltaTime_ = 0;
 };
 

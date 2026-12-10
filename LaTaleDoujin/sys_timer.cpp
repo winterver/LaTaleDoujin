@@ -1,23 +1,23 @@
 ﻿#include "sys_timer.h"
 #include <thread>
 
-sys_timer::sys_timer()
+SysTimer::SysTimer()
 {
     timer_ = CreateWaitableTimerEx(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);;
-    set_framerate(60);
+    setFramerate(60);
 }
 
-sys_timer::~sys_timer()
+SysTimer::~SysTimer()
 {
     CloseHandle(timer_);
 }
 
-float sys_timer::delta_time()
+float SysTimer::deltaTime()
 {
-    return delta_time_;
+    return deltaTime_;
 }
 
-INT64 sys_timer::get_time()
+INT64 SysTimer::getTime()
 {
     LARGE_INTEGER counter;
     LARGE_INTEGER frequency;
@@ -28,7 +28,7 @@ INT64 sys_timer::get_time()
     return counter.QuadPart * (INT64(1e9) / frequency.QuadPart);
 }
 
-void sys_timer::set_framerate(int framerate)
+void SysTimer::setFramerate(int framerate)
 {
     if (framerate > 0)
         interval_ = INT64(1e9) / framerate;
@@ -38,27 +38,27 @@ void sys_timer::set_framerate(int framerate)
     sync();
 }
 
-INT64 sys_timer::get_interval()
+INT64 SysTimer::getInterval()
 {
     return interval_;
 }
 
-void sys_timer::sync()
+void SysTimer::sync()
 {
-    last_time_ = get_time();
-    total_time_ = last_time_;
+    lastTime_ = getTime();
+    totalTime_ = lastTime_;
 }
 
-void sys_timer::tick()
+void SysTimer::tick()
 {
-    total_time_ += interval_;
+    totalTime_ += interval_;
 
     while (true)
     {
-        INT64 remaining = total_time_ - get_time();
+        INT64 remaining = totalTime_ - getTime();
 
         if (remaining <= 2000000) {
-            while (get_time() < total_time_)
+            while (getTime() < totalTime_)
                 std::this_thread::yield();
             break;
         }
@@ -72,7 +72,7 @@ void sys_timer::tick()
             WaitForSingleObject(timer_, INFINITE);
     }
 
-    INT64 now = get_time();
-    delta_time_ = float((now - last_time_) / 1e9);
-    last_time_ = now;
+    INT64 now = getTime();
+    deltaTime_ = float((now - lastTime_) / 1e9);
+    lastTime_ = now;
 }

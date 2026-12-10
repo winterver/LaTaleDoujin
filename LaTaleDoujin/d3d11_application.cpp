@@ -49,24 +49,24 @@ static LRESULT WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
     return DefWindowProc(hWnd, msg, wParam, lParam);
 }
 
-d3d11_application::d3d11_application(const TCHAR* title, int width, int height)
+D3D11Application::D3D11Application(const TCHAR* title, int width, int height)
     : title_(title), width_(width), height_(height)
 { }
 
-d3d11_application::~d3d11_application()
+D3D11Application::~D3D11Application()
 {
     if (context_)
         context_->ClearState();
 }
 
-bool d3d11_application::init()
+bool D3D11Application::init()
 {
-    bool ret = init_window() && init_direct3d();
-    init_scene();
+    bool ret = initWindow() && initDirect3d();
+    initScene();
     return ret;
 }
 
-int d3d11_application::run()
+int D3D11Application::run()
 {
     MSG msg = { };
 
@@ -82,34 +82,34 @@ int d3d11_application::run()
             tracker_->Update(state);
             timer_.tick();
 
-            update_scene();
-            draw_scene();
+            updateScene();
+            drawScene();
         }
     }
 
     return (int)msg.wParam;
 }
 
-void d3d11_application::init_scene() { }
-void d3d11_application::update_scene() { }
-void d3d11_application::draw_scene() { }
+void D3D11Application::initScene() { }
+void D3D11Application::updateScene() { }
+void D3D11Application::drawScene() { }
 
-bool d3d11_application::is_key_down(Key key)
+bool D3D11Application::keyDown(Key key)
 {
     return keyboard_->GetState().IsKeyDown(key);
 }
 
-bool d3d11_application::is_key_hit(Key key)
+bool D3D11Application::keyHit(Key key)
 {
     return tracker_->IsKeyPressed(key);
 }
 
-bool d3d11_application::init_window()
+bool D3D11Application::initWindow()
 {
     WNDCLASS wc = { };
     wc.style = CS_HREDRAW | CS_VREDRAW;
     wc.hInstance = GetModuleHandle(NULL);
-    wc.lpszClassName = L"d3d11_application";
+    wc.lpszClassName = L"D3D11Application";
     wc.lpfnWndProc = WndProc;
 
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
@@ -118,57 +118,59 @@ bool d3d11_application::init_window()
     if (!RegisterClass(&wc))
         return false;
 
+    DWORD flags = WS_OVERLAPPEDWINDOW & ~(WS_SIZEBOX | WS_MAXIMIZEBOX);
     RECT rect = { 0, 0, width_, height_ };
-    AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, false);
+    AdjustWindowRect(&rect, flags, false);
 
     int width = rect.right - rect.left;
     int height = rect.bottom - rect.top;
 
-    hwnd_ = CreateWindow(L"d3d11_application", title_, WS_OVERLAPPEDWINDOW & ~(WS_SIZEBOX|WS_MAXIMIZEBOX),
-        (GetSystemMetrics(SM_CXSCREEN) - width)/2, (GetSystemMetrics(SM_CYSCREEN) - height)/2,
+    hWnd_ = CreateWindow(wc.lpszClassName, title_, flags,
+        (GetSystemMetrics(SM_CXSCREEN) - width)/2,
+        (GetSystemMetrics(SM_CYSCREEN) - height)/2,
         width, height, 0, 0, wc.hInstance, this);
 
-    if (!hwnd_)
+    if (!hWnd_)
         return false;
 
-    ShowWindow(hwnd_, SW_SHOW);
-    UpdateWindow(hwnd_);
+    ShowWindow(hWnd_, SW_SHOW);
+    UpdateWindow(hWnd_);
 
     return true;
 }
 
-bool d3d11_application::init_direct3d()
+bool D3D11Application::initDirect3d()
 {
     HRESULT hr;
-    UINT create_device_flags = 0;
+    UINT createDeviceFlags = 0;
 
 #if defined(_DEBUG)  
-    create_device_flags = D3D11_CREATE_DEVICE_DEBUG;
+    createDeviceFlags = D3D11_CREATE_DEVICE_DEBUG;
 #endif
 
-    D3D_DRIVER_TYPE driver_types[] =
+    D3D_DRIVER_TYPE driverTypes[] =
     {
         D3D_DRIVER_TYPE_HARDWARE,
         D3D_DRIVER_TYPE_WARP,
         D3D_DRIVER_TYPE_REFERENCE,
     };
-    UINT num_driver_types = ARRAYSIZE(driver_types);
+    UINT numDriverTypes = ARRAYSIZE(driverTypes);
 
-    D3D_FEATURE_LEVEL feature_levels[] =
+    D3D_FEATURE_LEVEL featureLevels[] =
     {
         D3D_FEATURE_LEVEL_11_1,
         D3D_FEATURE_LEVEL_11_0,
     };
-    UINT num_feature_levels = ARRAYSIZE(feature_levels);
+    UINT numFeatureLevels = ARRAYSIZE(featureLevels);
 
-    for (UINT driver_type_index = 0; driver_type_index < num_driver_types; driver_type_index++)
+    for (UINT driverTypeIndex = 0; driverTypeIndex < numDriverTypes; driverTypeIndex++)
     {
-        D3D_DRIVER_TYPE driver_type = driver_types[driver_type_index];
+        D3D_DRIVER_TYPE driverType = driverTypes[driverTypeIndex];
 
-        for (UINT feature_level_index = 0; feature_level_index < num_feature_levels; feature_level_index++)
+        for (UINT featureLevelIndex = 0; featureLevelIndex < numFeatureLevels; featureLevelIndex++)
         {
-            hr = D3D11CreateDevice(nullptr, driver_type, nullptr, create_device_flags,
-                feature_levels + feature_level_index, num_feature_levels - feature_level_index,
+            hr = D3D11CreateDevice(nullptr, driverType, nullptr, createDeviceFlags,
+                featureLevels + featureLevelIndex, numFeatureLevels - featureLevelIndex,
                 D3D11_SDK_VERSION, &device_, nullptr, &context_);
 
             if (SUCCEEDED(hr))
@@ -182,147 +184,147 @@ bool d3d11_application::init_direct3d()
     if (FAILED(hr))
         return false;
 
-    device_->CheckMultisampleQualityLevels(DXGI_FORMAT_R8G8B8A8_UNORM, 4, &msaa_quality_);
-    assert(msaa_quality_ > 0);
+    device_->CheckMultisampleQualityLevels(DXGI_FORMAT_R8G8B8A8_UNORM, 4, &msaaQuality_);
+    assert(msaaQuality_ > 0);
 
-    ComPtr<IDXGIDevice> dxgi_device;
-    ComPtr<IDXGIAdapter> dxgi_adapter;
-    ComPtr<IDXGIFactory1> dxgi_factory1; // dx11.0 => dxgi 1.1
-    ComPtr<IDXGIFactory2> dxgi_factory2; // dx11.1 => dxgi 1.2
+    ComPtr<IDXGIDevice> dxgiDevice;
+    ComPtr<IDXGIAdapter> dxgiAdapter;
+    ComPtr<IDXGIFactory1> dxgiFactory1; // dx11.0 => dxgi 1.1
+    ComPtr<IDXGIFactory2> dxgiFactory2; // dx11.1 => dxgi 1.2
 
-    device_.As(&dxgi_device);
-    dxgi_device->GetAdapter(&dxgi_adapter);
-    dxgi_adapter->GetParent(IID_PPV_ARGS(&dxgi_factory1));
+    device_.As(&dxgiDevice);
+    dxgiDevice->GetAdapter(&dxgiAdapter);
+    dxgiAdapter->GetParent(IID_PPV_ARGS(&dxgiFactory1));
 
-    dxgi_factory1.As(&dxgi_factory2);
-    if (dxgi_factory2)
+    dxgiFactory1.As(&dxgiFactory2);
+    if (dxgiFactory2)
     {
-        DXGI_SWAP_CHAIN_DESC1 swapchain_desc = { };
+        DXGI_SWAP_CHAIN_DESC1 swapchainDesc = { };
 
-        swapchain_desc.Width = width_;
-        swapchain_desc.Height = height_;
-        swapchain_desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+        swapchainDesc.Width = width_;
+        swapchainDesc.Height = height_;
+        swapchainDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 
-        if (enable_msaa_)
+        if (enableMsaa_)
         {
-            swapchain_desc.SampleDesc.Count = 4;
-            swapchain_desc.SampleDesc.Quality = msaa_quality_ - 1;
+            swapchainDesc.SampleDesc.Count = 4;
+            swapchainDesc.SampleDesc.Quality = msaaQuality_ - 1;
         }
         else
         {
-            swapchain_desc.SampleDesc.Count = 1;
-            swapchain_desc.SampleDesc.Quality = 0;
+            swapchainDesc.SampleDesc.Count = 1;
+            swapchainDesc.SampleDesc.Quality = 0;
         }
 
-        swapchain_desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
-        swapchain_desc.BufferCount = 1;
-        swapchain_desc.SwapEffect = DXGI_SWAP_EFFECT_DISCARD;
-        swapchain_desc.Flags = 0;
+        swapchainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+        swapchainDesc.BufferCount = 1;
+        swapchainDesc.SwapEffect = DXGI_SWAP_EFFECT_DISCARD;
+        swapchainDesc.Flags = 0;
 
-        DXGI_SWAP_CHAIN_FULLSCREEN_DESC fullscreen_desc;
+        DXGI_SWAP_CHAIN_FULLSCREEN_DESC fullscreenDesc;
 
-        fullscreen_desc.RefreshRate.Numerator = 60;
-        fullscreen_desc.RefreshRate.Denominator = 1;
-        fullscreen_desc.Scaling = DXGI_MODE_SCALING_UNSPECIFIED;
-        fullscreen_desc.ScanlineOrdering = DXGI_MODE_SCANLINE_ORDER_UNSPECIFIED;
-        fullscreen_desc.Windowed = TRUE;
+        fullscreenDesc.RefreshRate.Numerator = 60;
+        fullscreenDesc.RefreshRate.Denominator = 1;
+        fullscreenDesc.Scaling = DXGI_MODE_SCALING_UNSPECIFIED;
+        fullscreenDesc.ScanlineOrdering = DXGI_MODE_SCANLINE_ORDER_UNSPECIFIED;
+        fullscreenDesc.Windowed = TRUE;
 
         ComPtr<IDXGISwapChain1> swapchain1;
-        dxgi_factory2->CreateSwapChainForHwnd(device_.Get(), hwnd_, &swapchain_desc, &fullscreen_desc, nullptr, &swapchain1);
+        dxgiFactory2->CreateSwapChainForHwnd(device_.Get(), hWnd_, &swapchainDesc, &fullscreenDesc, nullptr, &swapchain1);
         swapchain1.As(&swapchain_);
     }
     else
     {
-        DXGI_SWAP_CHAIN_DESC swapchain_desc = { };
+        DXGI_SWAP_CHAIN_DESC swapchainDesc = { };
 
-        swapchain_desc.BufferDesc.Width = width_;
-        swapchain_desc.BufferDesc.Height = height_;
-        swapchain_desc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+        swapchainDesc.BufferDesc.Width = width_;
+        swapchainDesc.BufferDesc.Height = height_;
+        swapchainDesc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 
-        swapchain_desc.BufferDesc.RefreshRate.Numerator = 60;
-        swapchain_desc.BufferDesc.RefreshRate.Denominator = 1;
-        swapchain_desc.BufferDesc.Scaling = DXGI_MODE_SCALING_UNSPECIFIED;
-        swapchain_desc.BufferDesc.ScanlineOrdering = DXGI_MODE_SCANLINE_ORDER_UNSPECIFIED;
+        swapchainDesc.BufferDesc.RefreshRate.Numerator = 60;
+        swapchainDesc.BufferDesc.RefreshRate.Denominator = 1;
+        swapchainDesc.BufferDesc.Scaling = DXGI_MODE_SCALING_UNSPECIFIED;
+        swapchainDesc.BufferDesc.ScanlineOrdering = DXGI_MODE_SCANLINE_ORDER_UNSPECIFIED;
 
-        if (enable_msaa_)
+        if (enableMsaa_)
         {
-            swapchain_desc.SampleDesc.Count = 4;
-            swapchain_desc.SampleDesc.Quality = msaa_quality_ - 1;
+            swapchainDesc.SampleDesc.Count = 4;
+            swapchainDesc.SampleDesc.Quality = msaaQuality_ - 1;
         }
         else
         {
-            swapchain_desc.SampleDesc.Count = 1;
-            swapchain_desc.SampleDesc.Quality = 0;
+            swapchainDesc.SampleDesc.Count = 1;
+            swapchainDesc.SampleDesc.Quality = 0;
         }
 
-        swapchain_desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
-        swapchain_desc.BufferCount = 1;
-        swapchain_desc.SwapEffect = DXGI_SWAP_EFFECT_DISCARD;
-        swapchain_desc.Flags = 0;
+        swapchainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+        swapchainDesc.BufferCount = 1;
+        swapchainDesc.SwapEffect = DXGI_SWAP_EFFECT_DISCARD;
+        swapchainDesc.Flags = 0;
 
-        swapchain_desc.OutputWindow = hwnd_;
-        swapchain_desc.Windowed = TRUE;
+        swapchainDesc.OutputWindow = hWnd_;
+        swapchainDesc.Windowed = TRUE;
 
-        dxgi_factory1->CreateSwapChain(device_.Get(), &swapchain_desc, &swapchain_);
+        dxgiFactory1->CreateSwapChain(device_.Get(), &swapchainDesc, &swapchain_);
     }
 
     // Disable Alt+Enter toggle fullscreen.
-    dxgi_factory1->MakeWindowAssociation(hwnd_, DXGI_MWA_NO_ALT_ENTER | DXGI_MWA_NO_WINDOW_CHANGES);
+    dxgiFactory1->MakeWindowAssociation(hWnd_, DXGI_MWA_NO_ALT_ENTER | DXGI_MWA_NO_WINDOW_CHANGES);
 
-    on_resize();
+    handleResize();
 
     keyboard_ = make_unique<Keyboard>();
     tracker_ = make_unique<Tracker>();
     mouse_ = make_unique<Mouse>();
-    mouse_->SetWindow(hwnd_);
+    mouse_->SetWindow(hWnd_);
 
     return true;
 }
 
-void d3d11_application::on_resize()
+void D3D11Application::handleResize()
 {
     assert(context_);
     assert(device_);
     assert(swapchain_);
 
-    render_target_view_.Reset();
-    depth_stencil_view_.Reset();
+    renderTargetView_.Reset();
+    depthStencilView_.Reset();
 
-    ComPtr<ID3D11Texture2D> back_buffer;
+    ComPtr<ID3D11Texture2D> backBuffer;
     swapchain_->ResizeBuffers(1, width_, height_, DXGI_FORMAT_R8G8B8A8_UNORM, 0);
-    swapchain_->GetBuffer(0, IID_PPV_ARGS(&back_buffer));
-    device_->CreateRenderTargetView(back_buffer.Get(), nullptr, &render_target_view_);
+    swapchain_->GetBuffer(0, IID_PPV_ARGS(&backBuffer));
+    device_->CreateRenderTargetView(backBuffer.Get(), nullptr, &renderTargetView_);
 
-    D3D11_TEXTURE2D_DESC depth_stencil_desc;
+    D3D11_TEXTURE2D_DESC depthStencilDesc;
 
-    depth_stencil_desc.Width = width_;
-    depth_stencil_desc.Height = height_;
-    depth_stencil_desc.MipLevels = 1;
-    depth_stencil_desc.ArraySize = 1;
-    depth_stencil_desc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+    depthStencilDesc.Width = width_;
+    depthStencilDesc.Height = height_;
+    depthStencilDesc.MipLevels = 1;
+    depthStencilDesc.ArraySize = 1;
+    depthStencilDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
 
-    if (enable_msaa_)
+    if (enableMsaa_)
     {
-        depth_stencil_desc.SampleDesc.Count = 4;
-        depth_stencil_desc.SampleDesc.Quality = msaa_quality_ - 1;
+        depthStencilDesc.SampleDesc.Count = 4;
+        depthStencilDesc.SampleDesc.Quality = msaaQuality_ - 1;
     }
     else
     {
-        depth_stencil_desc.SampleDesc.Count = 1;
-        depth_stencil_desc.SampleDesc.Quality = 0;
+        depthStencilDesc.SampleDesc.Count = 1;
+        depthStencilDesc.SampleDesc.Quality = 0;
     }
 
-    depth_stencil_desc.Usage = D3D11_USAGE_DEFAULT;
-    depth_stencil_desc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
-    depth_stencil_desc.CPUAccessFlags = 0;
-    depth_stencil_desc.MiscFlags = 0;
+    depthStencilDesc.Usage = D3D11_USAGE_DEFAULT;
+    depthStencilDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+    depthStencilDesc.CPUAccessFlags = 0;
+    depthStencilDesc.MiscFlags = 0;
 
-    ComPtr<ID3D11Texture2D> depth_stencil_buffer;
-    device_->CreateTexture2D(&depth_stencil_desc, nullptr, &depth_stencil_buffer);
-    device_->CreateDepthStencilView(depth_stencil_buffer.Get(), nullptr, &depth_stencil_view_);
+    ComPtr<ID3D11Texture2D> depthStencilBuffer;
+    device_->CreateTexture2D(&depthStencilDesc, nullptr, &depthStencilBuffer);
+    device_->CreateDepthStencilView(depthStencilBuffer.Get(), nullptr, &depthStencilView_);
 
     // ComPtr::operator& => reference_count--, equivalent to ComPtr::ReleaseAndGetAddressOf
-    context_->OMSetRenderTargets(1, render_target_view_.GetAddressOf(), depth_stencil_view_.Get());
+    context_->OMSetRenderTargets(1, renderTargetView_.GetAddressOf(), depthStencilView_.Get());
 
     viewport_.TopLeftX = 0;
     viewport_.TopLeftY = 0;

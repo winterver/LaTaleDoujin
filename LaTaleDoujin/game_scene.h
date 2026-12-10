@@ -3,31 +3,31 @@
 #include <CommonStates.h>
 #include <SpriteBatch.h>
 
-class game_scene
+class GameScene
 {
     using CommonStates = DirectX::CommonStates;
     using SpriteBatch = DirectX::SpriteBatch;
-    friend class game_application;
+    friend class GameApplication;
 
 public:
-    game_scene(game_application* game);
-    virtual ~game_scene();
+    GameScene(GameApplication* game);
+    virtual ~GameScene();
 
 protected:
-    virtual void init_scene();
-    virtual void update_scene();
-    virtual void draw_scene();
+    virtual void initScene();
+    virtual void updateScene();
+    virtual void drawScene();
 
 protected:
-    game_application* game_;
+    GameApplication* game_;
     PROPERTY(timer, game_->timer())
     PROPERTY(device, game_->device())
     PROPERTY(context, game_->context())
     PROPERTY(swapchain, game_->swapchain())
-    PROPERTY(render_target_view, game_->render_target_view())
-    PROPERTY(depth_stencil_view, game_->depth_stencil_view())
+    PROPERTY(renderTargetView, game_->renderTargetView())
+    PROPERTY(depthStencilView, game_->depthStencilView())
 
-    unique_ptr<CommonStates> common_states_;
-    unique_ptr<SpriteBatch> sprite_batch_;
+    unique_ptr<CommonStates> commonStates_;
+    unique_ptr<SpriteBatch> spriteBatch_;
 };
 

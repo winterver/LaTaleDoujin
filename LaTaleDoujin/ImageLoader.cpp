@@ -8,7 +8,7 @@ static IWICImagingFactory* GetFactory()
     static ComPtr<IWICImagingFactory> factory = nullptr;
 
     if (!factory.Get()) {
-        throw_if_failed(CoCreateInstance(CLSID_WICImagingFactory, nullptr,
+        ThrowIfFailed(CoCreateInstance(CLSID_WICImagingFactory, nullptr,
                                        CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory)));
     }
 
@@ -26,11 +26,11 @@ void CreateTextureFromFile(
     ComPtr<IWICFormatConverter> converter;
     ComPtr<IWICBitmapFrameDecode> frame;
 
-    throw_if_failed(factory->CreateDecoderFromFilename(
+    ThrowIfFailed(factory->CreateDecoderFromFilename(
                            szFileName, nullptr, GENERIC_READ,
                            WICDecodeMetadataCacheOnDemand, &decoder));
-    throw_if_failed(factory->CreateFormatConverter(&converter));
-    throw_if_failed(decoder->GetFrame(0, &frame));
+    ThrowIfFailed(factory->CreateFormatConverter(&converter));
+    ThrowIfFailed(decoder->GetFrame(0, &frame));
 
     converter->Initialize(frame.Get(),                  // Input bitmap to convert
                           GUID_WICPixelFormat32bppRGBA, // Destination pixel format
@@ -72,14 +72,14 @@ void CreateTextureFromFile(
     D3D11_SUBRESOURCE_DATA initData = { data.get(), stride, size};
 
     ComPtr<ID3D11Texture2D> texture;
-    throw_if_failed(pDevice->CreateTexture2D(&desc, pContext ? nullptr : &initData, &texture));
+    ThrowIfFailed(pDevice->CreateTexture2D(&desc, pContext ? nullptr : &initData, &texture));
 
     D3D11_SHADER_RESOURCE_VIEW_DESC SRVDesc = { };
     SRVDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
     SRVDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
     SRVDesc.Texture2D.MipLevels = pContext ? unsigned(-1) : 1u;
 
-    throw_if_failed(pDevice->CreateShaderResourceView(texture.Get(), &SRVDesc, textureView));
+    ThrowIfFailed(pDevice->CreateShaderResourceView(texture.Get(), &SRVDesc, textureView));
 
     if (pContext)
     {

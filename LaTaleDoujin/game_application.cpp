@@ -1,48 +1,48 @@
 ﻿#include "game_application.h"
 #include "game_scene.h"
 
-game_application::game_application(const TCHAR* title, int width, int height)
-    : d3d11_application(title, width, height)
+GameApplication::GameApplication(const TCHAR* title, int width, int height)
+    : D3D11Application(title, width, height)
 {
 }
 
-game_application::~game_application() = default;
+GameApplication::~GameApplication() = default;
 
-void game_application::init_scene()
+void GameApplication::initScene()
 {
-    throw_if_failed(CoInitializeEx(nullptr, COINIT_MULTITHREADED));
+    ThrowIfFailed(CoInitializeEx(nullptr, COINIT_MULTITHREADED));
 }
 
-void game_application::update_scene()
+void GameApplication::updateScene()
 {
-    if (next_scene_)
+    if (nextScene_)
     {
         if (!loader_)
         {
             (loader_ = make_unique<std::thread>([&] {
-                next_scene_->init_scene();
-                loader_finished_ = true;
+                nextScene_->initScene();
+                finished_ = true;
             }))->detach();
         }
-        else if (loader_finished_)
+        else if (finished_)
         {
-            current_scene_ = std::move(next_scene_);
-            loader_finished_ = false;
+            currentScene_ = std::move(nextScene_);
+            finished_ = false;
 			loader_.reset();
         }
     }
 
-    if (current_scene_)
-        current_scene_->update_scene();
+    if (currentScene_)
+        currentScene_->updateScene();
 }
 
-void game_application::draw_scene()
+void GameApplication::drawScene()
 {
-    if (current_scene_)
-        current_scene_->draw_scene();
+    if (currentScene_)
+        currentScene_->drawScene();
 }
 
-void game_application::change_scene(unique_ptr<game_scene> scene)
+void GameApplication::changeScene(unique_ptr<GameScene> scene)
 {
-    next_scene_ = std::move(scene);
+    nextScene_ = std::move(scene);
 }

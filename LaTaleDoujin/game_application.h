@@ -2,25 +2,25 @@
 #include "d3d11_application.h"
 #include <thread>
 
-class game_scene;
+class GameScene;
 
-class game_application : public d3d11_application
+class GameApplication : public D3D11Application
 {
 public:
-    game_application(const TCHAR* title, int width, int height);
-    virtual ~game_application();
+    GameApplication(const TCHAR* title, int width, int height);
+    virtual ~GameApplication();
 
 protected:
-    virtual void init_scene() override;
-    virtual void update_scene() override;
-    virtual void draw_scene() override;
+    virtual void initScene() override;
+    virtual void updateScene() override;
+    virtual void drawScene() override;
 
-    void change_scene(unique_ptr<game_scene> scene);
+    void changeScene(unique_ptr<GameScene> scene);
 
 private:
-    unique_ptr<game_scene> current_scene_;
-    unique_ptr<game_scene> next_scene_;
+    unique_ptr<GameScene> currentScene_;
+    unique_ptr<GameScene> nextScene_;
     unique_ptr<std::thread> loader_;
-    bool loader_finished_{};
+    bool finished_{};
 };
 
