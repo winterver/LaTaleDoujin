@@ -27,19 +27,19 @@
     <ClCompile Include="main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="d3d11_application.cpp">
+    <ClCompile Include="D3D11Application.cpp">
       <Filter>Source Files\Wrapper</Filter>
     </ClCompile>
-    <ClCompile Include="debug_batch.cpp">
+    <ClCompile Include="DebugBatch.cpp">
       <Filter>Source Files\Wrapper</Filter>
     </ClCompile>
-    <ClCompile Include="sys_timer.cpp">
+    <ClCompile Include="SysTimer.cpp">
       <Filter>Source Files\Wrapper</Filter>
     </ClCompile>
-    <ClCompile Include="game_application.cpp">
+    <ClCompile Include="GameApplication.cpp">
       <Filter>Source Files\Wrapper</Filter>
     </ClCompile>
-    <ClCompile Include="game_scene.cpp">
+    <ClCompile Include="GameScene.cpp">
       <Filter>Source Files\Wrapper</Filter>
     </ClCompile>
   </ItemGroup>
@@ -50,19 +50,19 @@
     <ClInclude Include="Player.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="d3d11_application.h">
+    <ClInclude Include="D3D11Application.h">
       <Filter>Header Files\Wrapper</Filter>
     </ClInclude>
-    <ClInclude Include="debug_batch.h">
+    <ClInclude Include="DebugBatch.h">
       <Filter>Header Files\Wrapper</Filter>
     </ClInclude>
-    <ClInclude Include="sys_timer.h">
+    <ClInclude Include="SysTimer.h">
       <Filter>Header Files\Wrapper</Filter>
     </ClInclude>
-    <ClInclude Include="game_application.h">
+    <ClInclude Include="GameApplication.h">
       <Filter>Header Files\Wrapper</Filter>
     </ClInclude>
-    <ClInclude Include="game_scene.h">
+    <ClInclude Include="GameScene.h">
       <Filter>Header Files\Wrapper</Filter>
     </ClInclude>
     <ClInclude Include="utility.h">

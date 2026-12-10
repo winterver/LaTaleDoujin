@@ -2,7 +2,7 @@
 #include <Windows.h>
 #include <d3d11_1.h>
 #include "utility.h"
-#include "sys_timer.h"
+#include "SysTimer.h"
 #include <Keyboard.h>
 #include <Mouse.h>
 

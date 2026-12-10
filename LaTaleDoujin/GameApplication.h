@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "d3d11_application.h"
+#include "D3D11Application.h"
 #include <thread>
 
 class GameScene;

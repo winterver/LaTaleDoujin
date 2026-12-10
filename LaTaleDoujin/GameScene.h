@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "game_application.h"
+#include "GameApplication.h"
 #include <CommonStates.h>
 #include <SpriteBatch.h>
 

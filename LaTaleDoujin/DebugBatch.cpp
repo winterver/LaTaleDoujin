@@ -1,4 +1,4 @@
-﻿#include "debug_batch.h"
+﻿#include "DebugBatch.h"
 #include "utility.h"
 #include <d3dcompiler.h>
 

@@ -1,4 +1,4 @@
-﻿#include "sys_timer.h"
+﻿#include "SysTimer.h"
 #include <thread>
 
 SysTimer::SysTimer()

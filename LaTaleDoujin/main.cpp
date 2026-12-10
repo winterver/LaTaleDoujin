@@ -1,10 +1,10 @@
-﻿#include "game_application.h"
-#include "game_scene.h"
+﻿#include "GameApplication.h"
+#include "GameScene.h"
 #include <WICTextureLoader.h>
 #include <SimpleMath.h>
 
 #include "entt.hpp"
-#include "debug_batch.h"
+#include "DebugBatch.h"
 
 #include <unordered_map>
 #include <unordered_set>

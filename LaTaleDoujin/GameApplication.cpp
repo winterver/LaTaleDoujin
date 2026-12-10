@@ -1,5 +1,5 @@
-﻿#include "game_application.h"
-#include "game_scene.h"
+﻿#include "GameApplication.h"
+#include "GameScene.h"
 
 GameApplication::GameApplication(const TCHAR* title, int width, int height)
     : D3D11Application(title, width, height)
