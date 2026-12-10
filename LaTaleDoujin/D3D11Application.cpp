@@ -185,7 +185,7 @@ bool D3D11Application::initDirect3d()
         return false;
 
     m_device->CheckMultisampleQualityLevels(DXGI_FORMAT_R8G8B8A8_UNORM, 4, &m_msaaQuality);
-    m_msaaQualityassert(m_msaaQuality > 0);
+    assert(m_msaaQuality > 0);
 
     ComPtr<IDXGIDevice> dxgiDevice;
     ComPtr<IDXGIAdapter> dxgiAdapter;
@@ -283,9 +283,9 @@ bool D3D11Application::initDirect3d()
 
 void D3D11Application::handleResize()
 {
-    m_contextassert(m_context);
-    m_deviceassert(m_device);
-    m_swapchainassert(m_swapchain);
+    assert(m_context);
+    assert(m_device);
+    assert(m_swapchain);
 
     m_renderTargetView.Reset();
     m_depthStencilView.Reset();
