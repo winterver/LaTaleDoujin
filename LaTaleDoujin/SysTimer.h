@@ -8,12 +8,12 @@ public:
     ~SysTimer();
 
     float deltaTime();
-    INT64 getTime();
+    INT64 queryTime();
 
-    void setFramerate(int framerate);
-    INT64 getInterval();
+    void tickrate(int tickrate);
+    INT64 interval();
 
-    void sync();
+    void synchronize();
     void tick();
 
 private:

@@ -37,8 +37,8 @@ protected:
 
 private:
     bool initWindow();
-    bool initDirect3d();
-    void handleResize();
+    bool initDirect3D();
+    void resize();
 
 protected:
     const TCHAR* m_title;

@@ -3,7 +3,7 @@
 using namespace DirectX;
 
 GameScene::GameScene(GameApplication* game)
-    : game_(game)
+    : m_game(game)
 {
 }
 

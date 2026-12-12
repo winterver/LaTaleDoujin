@@ -4,7 +4,7 @@
 SysTimer::SysTimer()
 {
     m_timer = CreateWaitableTimerEx(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);;
-    setFramerate(60);
+    tickrate(60);
 }
 
 SysTimer::~SysTimer()
@@ -17,7 +17,7 @@ float SysTimer::deltaTime()
     return m_deltaTime;
 }
 
-INT64 SysTimer::getTime()
+INT64 SysTimer::queryTime()
 {
     LARGE_INTEGER counter;
     LARGE_INTEGER frequency;
@@ -28,24 +28,24 @@ INT64 SysTimer::getTime()
     return counter.QuadPart * (INT64(1e9) / frequency.QuadPart);
 }
 
-void SysTimer::setFramerate(int framerate)
+void SysTimer::tickrate(int tickrate)
 {
-    if (framerate > 0)
-        m_interval = INT64(1e9) / framerate;
+    if (tickrate > 0)
+        m_interval = INT64(1e9) / tickrate;
     else
         m_interval = 0;
 
-    sync();
+    synchronize();
 }
 
-INT64 SysTimer::getInterval()
+INT64 SysTimer::interval()
 {
     return m_interval;
 }
 
-void SysTimer::sync()
+void SysTimer::synchronize()
 {
-    m_lastTime = getTime();
+    m_lastTime = queryTime();
     m_totalTime = m_lastTime;
 }
 
@@ -55,10 +55,10 @@ void SysTimer::tick()
 
     while (true)
     {
-        INT64 remaining = m_totalTime - getTime();
+        INT64 remaining = m_totalTime - queryTime();
 
         if (remaining <= 2000000) {
-            while (getTime() < m_totalTime)
+            while (queryTime() < m_totalTime)
                 std::this_thread::yield();
             break;
         }
@@ -72,7 +72,7 @@ void SysTimer::tick()
             WaitForSingleObject(m_timer, INFINITE);
     }
 
-    INT64 now = getTime();
+    INT64 now = queryTime();
     m_deltaTime = float((now - m_lastTime) / 1e9);
     m_lastTime = now;
 }

@@ -16,17 +16,17 @@ using namespace DirectX;
 using namespace DirectX::SimpleMath;
 using Key = Keyboard::Keys;
 
-using entt::registry;
-using entt::entity;
+using Registry = entt::registry;
+using Entity = entt::entity;
 using entt::exclude;
 
 struct Position : Vector2 { using Vector2::Vector2; };
 struct Velocity : Vector2 { using Vector2::Vector2; };
 struct Collider : Vector2 { using Vector2::Vector2; };
-struct DebugBox { bool bSolid{}; };
+struct DebugBox { bool solid{}; };
 
 struct Oneway { int _dummy; };
-struct Gravity { bool bGrounded{}; };
+struct Gravity { bool ground{}; };
 struct Player {};
 
 struct Sprite {
@@ -105,34 +105,34 @@ static float SweptAABB(const AABB& b1, const AABB& b2, const Vector2& vel, Vecto
 
 struct Endpoint
 {
-    entity id;
+    Entity id;
     float width;
 
-    Endpoint(registry& world, entity id, bool bStart)
+    Endpoint(Registry& world, Entity id, bool bStart)
     {
         this->id = id;
         width = bStart ? 0 : world.get<Collider>(id).x;
     }
 
-    bool bStart()
+    bool start()
     {
         return bool(width);
     }
 
-    float get(registry& world, float delta)
+    float get(Registry& world, float delta)
     {
         auto pos = world.get<Position>(id);
         if (!world.all_of<Velocity>(id))
             return pos.x + width;
 
         float x = world.get<Velocity>(id).x * delta;
-        if ((x < 0 && bStart()) || (x > 0 && !bStart()))
+        if ((x < 0 && start()) || (x > 0 && !start()))
             return pos.x + width + x;
         return pos.x + width;
     }
 };
 
-static bool InsertionSort(registry& world, std::vector<Endpoint>& endpoints, float delta)
+static bool InsertionSort(Registry& world, std::vector<Endpoint>& endpoints, float delta)
 {
     bool changed = false;
     auto first = endpoints.begin();
@@ -174,12 +174,12 @@ public:
 protected:
     unique_ptr<DebugBatch> m_debugBatch;
     ComPtr<ID3D11ShaderResourceView> m_irisTexture;
-    registry m_world;
-    entity m_player{};
+    Registry m_world;
+    Entity m_player{};
 
     std::vector<Endpoint> m_endpoints;
-    std::unordered_map<entity, std::vector<entity>> m_pairs;
-    std::unordered_set<entity> m_active;
+    std::unordered_map<Entity, std::vector<Entity>> m_pairs;
+    std::unordered_set<Entity> m_active;
     bool m_first = true;
 
     decltype(m_pairs)& broadphase()
@@ -214,7 +214,7 @@ protected:
 
         for (auto& e : m_endpoints)
         {
-            if (e.bStart())
+            if (e.start())
             {
                 for (auto o : m_active)
                 {
@@ -225,8 +225,8 @@ protected:
                     if (eMobile == oMobile)
                         continue;
 
-                    entity mobile = eMobile ? e.id : o;
-                    entity statik = eMobile ? o : e.id;
+                    Entity mobile = eMobile ? e.id : o;
+                    Entity statik = eMobile ? o : e.id;
 
                     m_pairs[mobile].push_back(statik);
                 }
@@ -241,14 +241,14 @@ protected:
         return m_pairs;
     }
 
-    AABB getAABB(entity id)
+    AABB getAABB(Entity id)
     {
         auto& pos = m_world.get<Position>(id);
         auto& col = m_world.get<Collider>(id);
         return AABB{pos.x, pos.y, col.x, col.y};
     }
 
-    void updateEntityCollision(entity mobile, std::vector<entity>& others)
+    void updateEntityCollision(Entity mobile, std::vector<Entity>& others)
     {
         float delta = timer()->deltaTime();
         float time = 1.0f;
@@ -345,7 +345,7 @@ protected:
             {
                 auto one = m_world.all_of<Oneway>(id);
                 auto color = one ? Vector4(0, 0, 1, 1) : Vector4(1, 1, 1, 1);
-                if (debug.bSolid)
+                if (debug.solid)
                     m_debugBatch->putSolidRect(position, size, color);
                 else
                     m_debugBatch->putHollowRect(position, size, color);
@@ -367,7 +367,7 @@ protected:
         broadphase();
 
         // prevent large delta time at initial frame
-        timer()->sync();
+        timer()->synchronize();
     }
 
     void updateScene() override
@@ -387,7 +387,7 @@ protected:
 
         m_world.view<Velocity, Gravity>().each(
             [=] (auto& velocity, auto& gravity) {
-                if (!gravity.bGrounded)
+                if (!gravity.ground)
                     velocity += Vector2(0, 1000) * delta;
                 velocity.Clamp(Vector2(), Vector2(1000, 2000));
             }

@@ -61,7 +61,7 @@ D3D11Application::~D3D11Application()
 
 bool D3D11Application::init()
 {
-    bool ret = initWindow() && initDirect3d();
+    bool ret = initWindow() && initDirect3D();
     initScene();
     return ret;
 }
@@ -139,7 +139,7 @@ bool D3D11Application::initWindow()
     return true;
 }
 
-bool D3D11Application::initDirect3d()
+bool D3D11Application::initDirect3D()
 {
     HRESULT hr;
     UINT createDeviceFlags = 0;
@@ -271,7 +271,7 @@ bool D3D11Application::initDirect3d()
     // Disable Alt+Enter toggle fullscreen.
     dxgiFactory1->MakeWindowAssociation(m_hwnd, DXGI_MWA_NO_ALT_ENTER | DXGI_MWA_NO_WINDOW_CHANGES);
 
-    handleResize();
+    resize();
 
     m_keyboard = make_unique<Keyboard>();
     m_tracker = make_unique<Tracker>();
@@ -281,7 +281,7 @@ bool D3D11Application::initDirect3d()
     return true;
 }
 
-void D3D11Application::handleResize()
+void D3D11Application::resize()
 {
     assert(m_context);
     assert(m_device);

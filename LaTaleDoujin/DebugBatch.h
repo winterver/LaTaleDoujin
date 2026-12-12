@@ -31,11 +31,13 @@ private:
     ComPtr<ID3D11PixelShader> m_pixelShader;
     ComPtr<ID3D11InputLayout> m_layout;
 
-    struct { Matrix MVP; Vector4 color; } m_constants;
-    ComPtr<ID3D11Buffer> m_constantBuffer;
+    struct Buffer { Matrix MVP; Vector4 color; };
 
+    Buffer m_constants;
     std::vector<float> m_lines;
     std::vector<float> m_solids;
+
+    ComPtr<ID3D11Buffer> m_constantBuffer;
     ComPtr<ID3D11Buffer> m_lineBuffer;
     ComPtr<ID3D11Buffer> m_solidBuffer;
 };
