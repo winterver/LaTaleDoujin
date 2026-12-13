@@ -44,12 +44,6 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="PhysicsSystem.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Player.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="D3D11Application.h">
       <Filter>Header Files\Wrapper</Filter>
     </ClInclude>
@@ -101,6 +95,12 @@
       <Filter>Unused</Filter>
     </None>
     <None Include="PhysicsSystem.cpp">
+      <Filter>Unused</Filter>
+    </None>
+    <None Include="PhysicsSystem.h">
+      <Filter>Unused</Filter>
+    </None>
+    <None Include="Player.h">
       <Filter>Unused</Filter>
     </None>
   </ItemGroup>

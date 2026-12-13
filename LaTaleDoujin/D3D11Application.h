@@ -14,19 +14,19 @@ class D3D11Application
     using Tracker = Keyboard::KeyboardStateTracker;
 
 public:
-    D3D11Application();
+    D3D11Application(const TCHAR* title, int width, int height);
     ~D3D11Application();
 
-    bool init(const TCHAR* title, int width, int height);
+    bool init();
     int run();
 
     bool keyDown(Key key);
     bool keyHit(Key key);
 
 private:
-    bool initWindow(const TCHAR* title, int width, int height);
-    bool initDirect3D(int width, int height);
-    void resize(int width, int height);
+    bool initWindow();
+    bool initDirect3D();
+    void resize();
 
 protected:
     virtual void initScene();
@@ -34,6 +34,10 @@ protected:
     virtual void drawScene();
 
 protected:
+    const TCHAR* title;
+    int width;
+    int height;
+
     HWND hWnd = nullptr;
     UINT msaaQuality = 0;
     bool enableMsaa = true;

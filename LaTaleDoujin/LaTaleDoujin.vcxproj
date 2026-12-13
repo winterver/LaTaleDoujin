@@ -162,8 +162,8 @@
     <ClInclude Include="entt.hpp" />
     <ClInclude Include="GameApplication.h" />
     <ClInclude Include="GameScene.h" />
-    <ClInclude Include="PhysicsSystem.h" />
-    <ClInclude Include="Player.h" />
+    <None Include="PhysicsSystem.h" />
+    <None Include="Player.h" />
     <ClInclude Include="utility.h" />
     <None Include="LaTaleDoujin1.h" />
     <ClInclude Include="SysTimer.h" />

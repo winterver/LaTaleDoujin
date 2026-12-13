@@ -49,7 +49,8 @@ static LRESULT WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
     return DefWindowProc(hWnd, msg, wParam, lParam);
 }
 
-D3D11Application::D3D11Application() = default;
+D3D11Application::D3D11Application(const TCHAR* title, int width, int height)
+    : title(title), width(width), height(height) { }
 
 D3D11Application::~D3D11Application()
 {
@@ -57,10 +58,9 @@ D3D11Application::~D3D11Application()
         context->ClearState();
 }
 
-bool D3D11Application::init(const TCHAR* title, int width, int height)
+bool D3D11Application::init()
 {
-    bool ret = initWindow(title, width, height)
-               && initDirect3D(width, height);
+    bool ret = initWindow() && initDirect3D();
     initScene();
     return ret;
 }
@@ -103,7 +103,7 @@ bool D3D11Application::keyHit(Key key)
     return tracker->IsKeyPressed(key);
 }
 
-bool D3D11Application::initWindow(const TCHAR* title, int width, int height)
+bool D3D11Application::initWindow()
 {
     WNDCLASS wc = { };
     wc.style = CS_HREDRAW | CS_VREDRAW;
@@ -138,7 +138,7 @@ bool D3D11Application::initWindow(const TCHAR* title, int width, int height)
     return true;
 }
 
-bool D3D11Application::initDirect3D(int width, int height)
+bool D3D11Application::initDirect3D()
 {
     HRESULT hr;
     UINT createDeviceFlags = 0;
@@ -270,7 +270,7 @@ bool D3D11Application::initDirect3D(int width, int height)
     // Disable Alt+Enter toggle fullscreen.
     dxgiFactory1->MakeWindowAssociation(hWnd, DXGI_MWA_NO_ALT_ENTER | DXGI_MWA_NO_WINDOW_CHANGES);
 
-    resize(width, height);
+    resize();
 
     keyboard = make_unique<Keyboard>();
     tracker = make_unique<Tracker>();
@@ -280,7 +280,7 @@ bool D3D11Application::initDirect3D(int width, int height)
     return true;
 }
 
-void D3D11Application::resize(int width, int height)
+void D3D11Application::resize()
 {
     assert(context);
     assert(device);

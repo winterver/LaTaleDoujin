@@ -9,7 +9,7 @@ class GameApplication : public D3D11Application
     friend class GameScene;
 
 public:
-    GameApplication();
+    GameApplication(const TCHAR* title, int width, int height);
     ~GameApplication();
 
 protected:

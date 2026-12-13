@@ -1,7 +1,9 @@
 ﻿#include "GameApplication.h"
 #include "GameScene.h"
 
-GameApplication::GameApplication() = default;
+GameApplication::GameApplication(const TCHAR* title, int width, int height)
+    : D3D11Application(title, width, height) { }
+
 GameApplication::~GameApplication() = default;
 
 void GameApplication::initScene()

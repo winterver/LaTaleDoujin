@@ -132,54 +132,42 @@ struct Endpoint
     }
 };
 
-static bool InsertionSort(Registry& world, std::vector<Endpoint>& endpoints, float delta)
-{
-    bool changed = false;
-    auto first = endpoints.begin();
-    auto last = endpoints.end();
-
-    auto comp = [&] (Endpoint& l, Endpoint& r)
-    {
-        return l.get(world, delta) < r.get(world, delta);
-    };
-
-    for (auto it = first + 1; it != last; ++it)
-    {
-        auto value = std::move(*it);
-        auto hole = it;
-
-        while (hole != first && comp(value, *(hole - 1)))
-        {
-            *hole = std::move(*(hole - 1));
-            --hole;
-            changed = true;
-        }
-
-        *hole = std::move(value);
-    }
-
-    return changed;
-}
-
-static Vector2 reject(Vector2 v, Vector2 n)
-{
-    return v - v.Dot(n) * n;
-}
-
-class TestScene : public GameScene
+class PhysicsSystem
 {
 public:
-    TestScene(GameApplication* game) : GameScene(game) { }
+    PhysicsSystem(Registry& world, SysTimer* timer)
+        : world(world), timer(timer) { }
 
-protected:
-    unique_ptr<DebugBatch> debugBatch;
-    ComPtr<ID3D11ShaderResourceView> irisTexture;
-    Registry world;
-    Entity player{};
+    void addEntity(Entity id)
+    {
+        endpoints.push_back(Endpoint(world, id, true));
+        endpoints.push_back(Endpoint(world, id, false));
 
-    std::vector<Endpoint> endpoints;
+        if (world.all_of<Velocity>(id))
+            pairs[id] = {};
+    }
+
+    void prepare()
+    {
+        if (first)
+            broadphase();
+    }
+
+    void updateCollision()
+    {
+        for (auto& [mobile, others] : broadphase())
+        {
+            updateEntityCollision(mobile, others);
+        }
+    }
+
+private:
+    Registry& world;
+    SysTimer* timer;
+
     std::unordered_map<Entity, std::vector<Entity>> pairs;
     std::unordered_set<Entity> active;
+    std::vector<Endpoint> endpoints;
     bool first = true;
 
     decltype(pairs)& broadphase()
@@ -191,7 +179,7 @@ protected:
             first = false;
             changed = true;
             std::sort(endpoints.begin(), endpoints.end(),
-                [&] (Endpoint& l, Endpoint& r)
+                [&](Endpoint& l, Endpoint& r)
                 {
                     return l.get(world, 0) < r.get(world, 0);
                 }
@@ -199,7 +187,7 @@ protected:
         }
         else
         {
-            changed = InsertionSort(world, endpoints, timer()->deltaTime);
+            changed = insertionSort(world, endpoints, timer->deltaTime);
         }
 
         if (!changed)
@@ -241,16 +229,9 @@ protected:
         return pairs;
     }
 
-    AABB getAABB(Entity id)
-    {
-        auto& pos = world.get<Position>(id);
-        auto& col = world.get<Collider>(id);
-        return AABB{pos.x, pos.y, col.x, col.y};
-    }
-
     void updateEntityCollision(Entity mobile, std::vector<Entity>& others)
     {
-        float delta = timer()->deltaTime;
+        float delta = timer->deltaTime;
         float time = 1.0f;
         Vector2 normal;
 
@@ -282,15 +263,64 @@ protected:
         auto& pos = world.get<Position>(mobile);
         auto& vel = world.get<Velocity>(mobile);
         pos += reject(vel, normal) * time * delta;
+    } 
+
+private:
+    static bool insertionSort(Registry& world, std::vector<Endpoint>& endpoints, float delta)
+    {
+        bool changed = false;
+        auto first = endpoints.begin();
+        auto last = endpoints.end();
+
+        auto comp = [&] (Endpoint& l, Endpoint& r)
+        {
+            return l.get(world, delta) < r.get(world, delta);
+        };
+
+        for (auto it = first + 1; it != last; ++it)
+        {
+            auto value = std::move(*it);
+            auto hole = it;
+
+            while (hole != first && comp(value, *(hole - 1)))
+            {
+                *hole = std::move(*(hole - 1));
+                --hole;
+                changed = true;
+            }
+
+            *hole = std::move(value);
+        }
+
+        return changed;
     }
 
-    void updateCollision()
+    AABB getAABB(Entity id)
     {
-        for (auto& [mobile, others] : broadphase())
-        {
-            updateEntityCollision(mobile, others);
-        }
+        auto& pos = world.get<Position>(id);
+        auto& col = world.get<Collider>(id);
+        return AABB{pos.x, pos.y, col.x, col.y};
     }
+
+    static Vector2 reject(Vector2 v, Vector2 n)
+    {
+        return v - v.Dot(n) * n;
+    }
+};
+
+class TestScene : public GameScene
+{
+public:
+    TestScene(GameApplication* game) : GameScene(game) { }
+
+protected:
+    unique_ptr<DebugBatch> debugBatch;
+    ComPtr<ID3D11ShaderResourceView> irisTexture;
+
+    Registry world;
+    unique_ptr<PhysicsSystem> phys;
+
+    Entity player{};
 
     void initScene() override
     {
@@ -298,7 +328,9 @@ protected:
 
         debugBatch = make_unique<DebugBatch>(device());
 
-        ThrowIfFailed(CreateWICTextureFromFile(device(), nullptr, _T("Resource/IRIS.PNG"), nullptr, &irisTexture));
+        CreateWICTextureFromFile(device(), nullptr, _T("Resource/IRIS.PNG"), nullptr, &irisTexture);
+
+        phys = make_unique<PhysicsSystem>(world, timer());
 
         auto ground1 = world.create();
         auto ground2 = world.create();
@@ -356,15 +388,11 @@ protected:
         // build endpoints
         for (auto id : world.view<Position, Collider>())
         {
-            endpoints.push_back(Endpoint(world, id, true));
-            endpoints.push_back(Endpoint(world, id, false));
-
-            if (world.all_of<Velocity>(id))
-                pairs[id] = {};
+            phys->addEntity(id);
         }
 
-        // build the caches
-        broadphase();
+        // build caches
+        phys->prepare();
 
         // prevent large delta time at initial frame
         timer()->synchronize();
@@ -399,7 +427,7 @@ protected:
             }
         );
 
-        updateCollision();
+        phys->updateCollision();
     }
 
     void drawScene() override
@@ -460,8 +488,14 @@ protected:
     }
 };
 
-class LataleDoujin : public GameApplication
+class LaTaleDoujin : public GameApplication
 {
+public:
+    LaTaleDoujin()
+        : GameApplication(_T("La Tale Doujin"), 1600, 900)
+    { }
+
+private:
     void initScene() override
     {
         GameApplication::initScene();
@@ -490,9 +524,9 @@ int WINAPI WinMain (
 {
 #endif
 
-	LataleDoujin latale;
+	LaTaleDoujin latale;
 
-	if (!latale.init(_T("La Tale Doujin"), 1600, 900))
+	if (!latale.init())
 		return -1;
 
 	return latale.run();
