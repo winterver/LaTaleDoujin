@@ -132,10 +132,10 @@ struct Endpoint
     }
 };
 
-class PhysicsSystem
+class Physics
 {
 public:
-    PhysicsSystem(Registry& world, SysTimer* timer)
+    Physics(Registry& world, SysTimer* timer)
         : world(world), timer(timer) { }
 
     void addEntity(Entity id)
@@ -318,7 +318,7 @@ protected:
     ComPtr<ID3D11ShaderResourceView> irisTexture;
 
     Registry world;
-    unique_ptr<PhysicsSystem> phys;
+    unique_ptr<Physics> phys;
 
     Entity player{};
 
@@ -330,7 +330,7 @@ protected:
 
         CreateWICTextureFromFile(device(), nullptr, _T("Resource/IRIS.PNG"), nullptr, &irisTexture);
 
-        phys = make_unique<PhysicsSystem>(world, timer());
+        phys = make_unique<Physics>(world, timer());
 
         auto ground1 = world.create();
         auto ground2 = world.create();
