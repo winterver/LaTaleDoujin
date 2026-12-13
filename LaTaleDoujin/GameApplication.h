@@ -6,9 +6,11 @@ class GameScene;
 
 class GameApplication : public D3D11Application
 {
+    friend class GameScene;
+
 public:
-    GameApplication(const TCHAR* title, int width, int height);
-    virtual ~GameApplication();
+    GameApplication();
+    ~GameApplication();
 
 protected:
     virtual void initScene() override;
@@ -18,9 +20,9 @@ protected:
     void changeScene(unique_ptr<GameScene> scene);
 
 private:
-    unique_ptr<GameScene> m_currentScene;
-    unique_ptr<GameScene> m_nextScene;
-    unique_ptr<std::thread> m_loader;
-    bool m_finished{};
+    unique_ptr<GameScene> currentScene;
+    unique_ptr<GameScene> nextScene;
+    unique_ptr<std::thread> loader;
+    bool finished{};
 };
 

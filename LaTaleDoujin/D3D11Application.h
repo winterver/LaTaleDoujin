@@ -14,53 +14,42 @@ class D3D11Application
     using Tracker = Keyboard::KeyboardStateTracker;
 
 public:
-    D3D11Application(const TCHAR* title, int width, int height);
+    D3D11Application();
     ~D3D11Application();
 
-    bool init();
+    bool init(const TCHAR* title, int width, int height);
     int run();
 
     bool keyDown(Key key);
     bool keyHit(Key key);
 
-	PROPERTY(timer, &m_timer)
-    PROPERTY(device, m_device.Get())
-    PROPERTY(context, m_context.Get())
-    PROPERTY(swapchain, m_swapchain.Get())
-    PROPERTY(renderTargetView, m_renderTargetView.Get())
-    PROPERTY(depthStencilView, m_depthStencilView.Get())
+private:
+    bool initWindow(const TCHAR* title, int width, int height);
+    bool initDirect3D(int width, int height);
+    void resize(int width, int height);
 
 protected:
     virtual void initScene();
     virtual void updateScene();
     virtual void drawScene();
 
-private:
-    bool initWindow();
-    bool initDirect3D();
-    void resize();
-
 protected:
-    const TCHAR* m_title;
-    int m_width;
-    int m_height;
+    HWND hWnd = nullptr;
+    UINT msaaQuality = 0;
+    bool enableMsaa = true;
 
-    HWND m_hwnd = nullptr;
-    UINT m_msaaQuality = 0;
-    bool m_enableMsaa = true;
+    SysTimer timer;
 
-    SysTimer m_timer;
+    ComPtr<ID3D11Device> device;
+    ComPtr<ID3D11DeviceContext> context;
+    ComPtr<IDXGISwapChain> swapchain;
 
-    ComPtr<ID3D11Device> m_device;
-    ComPtr<ID3D11DeviceContext> m_context;
-    ComPtr<IDXGISwapChain> m_swapchain;
+    ComPtr<ID3D11RenderTargetView> renderTargetView;
+    ComPtr<ID3D11DepthStencilView> depthStencilView;
+    D3D11_VIEWPORT viewport = { };
 
-    ComPtr<ID3D11RenderTargetView> m_renderTargetView;
-    ComPtr<ID3D11DepthStencilView> m_depthStencilView;
-    D3D11_VIEWPORT m_viewport = { };
-
-    unique_ptr<Keyboard> m_keyboard;
-    unique_ptr<Tracker> m_tracker;
-    unique_ptr<Mouse> m_mouse;
+    unique_ptr<Keyboard> keyboard;
+    unique_ptr<Tracker> tracker;
+    unique_ptr<Mouse> mouse;
 };
 

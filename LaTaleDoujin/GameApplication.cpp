@@ -1,11 +1,7 @@
 ﻿#include "GameApplication.h"
 #include "GameScene.h"
 
-GameApplication::GameApplication(const TCHAR* title, int width, int height)
-    : D3D11Application(title, width, height)
-{
-}
-
+GameApplication::GameApplication() = default;
 GameApplication::~GameApplication() = default;
 
 void GameApplication::initScene()
@@ -15,34 +11,34 @@ void GameApplication::initScene()
 
 void GameApplication::updateScene()
 {
-    if (m_nextScene)
+    if (nextScene)
     {
-        if (!m_loader)
+        if (!loader)
         {
-            (m_loader = make_unique<std::thread>([&] {
-                m_nextScene->initScene();
-                m_finished = true;
+            (loader = make_unique<std::thread>([&] {
+                nextScene->initScene();
+                finished = true;
             }))->detach();
         }
-        else if (m_finished)
+        else if (finished)
         {
-            m_currentScene = std::move(m_nextScene);
-            m_finished = false;
-			m_loader.reset();
+            currentScene = std::move(nextScene);
+            finished = false;
+			loader.reset();
         }
     }
 
-    if (m_currentScene)
-        m_currentScene->updateScene();
+    if (currentScene)
+        currentScene->updateScene();
 }
 
 void GameApplication::drawScene()
 {
-    if (m_currentScene)
-        m_currentScene->drawScene();
+    if (currentScene)
+        currentScene->drawScene();
 }
 
 void GameApplication::changeScene(unique_ptr<GameScene> scene)
 {
-    m_nextScene = std::move(scene);
+    nextScene = std::move(scene);
 }

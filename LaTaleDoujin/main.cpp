@@ -172,55 +172,55 @@ public:
     TestScene(GameApplication* game) : GameScene(game) { }
 
 protected:
-    unique_ptr<DebugBatch> m_debugBatch;
-    ComPtr<ID3D11ShaderResourceView> m_irisTexture;
-    Registry m_world;
-    Entity m_player{};
+    unique_ptr<DebugBatch> debugBatch;
+    ComPtr<ID3D11ShaderResourceView> irisTexture;
+    Registry world;
+    Entity player{};
 
-    std::vector<Endpoint> m_endpoints;
-    std::unordered_map<Entity, std::vector<Entity>> m_pairs;
-    std::unordered_set<Entity> m_active;
-    bool m_first = true;
+    std::vector<Endpoint> endpoints;
+    std::unordered_map<Entity, std::vector<Entity>> pairs;
+    std::unordered_set<Entity> active;
+    bool first = true;
 
-    decltype(m_pairs)& broadphase()
+    decltype(pairs)& broadphase()
     {
         bool changed;
 
-        if (m_first)
+        if (first)
         {
-            m_first = false;
+            first = false;
             changed = true;
-            std::sort(m_endpoints.begin(), m_endpoints.end(),
+            std::sort(endpoints.begin(), endpoints.end(),
                 [&] (Endpoint& l, Endpoint& r)
                 {
-                    return l.get(m_world, 0) < r.get(m_world, 0);
+                    return l.get(world, 0) < r.get(world, 0);
                 }
             );
         }
         else
         {
-            changed = InsertionSort(m_world, m_endpoints, timer()->deltaTime());
+            changed = InsertionSort(world, endpoints, timer()->deltaTime);
         }
 
         if (!changed)
-            return m_pairs;
+            return pairs;
 
-        for (auto& [_, vec] : m_pairs)
+        for (auto& [_, vec] : pairs)
         {
             vec.clear();
         }
 
-        m_active.clear();
+        active.clear();
 
-        for (auto& e : m_endpoints)
+        for (auto& e : endpoints)
         {
             if (e.start())
             {
-                for (auto o : m_active)
+                for (auto o : active)
                 {
                     // WARN: all_of is slow on first call
-                    bool eMobile = m_world.all_of<Velocity>(e.id);
-                    bool oMobile = m_world.all_of<Velocity>(o);
+                    bool eMobile = world.all_of<Velocity>(e.id);
+                    bool oMobile = world.all_of<Velocity>(o);
 
                     if (eMobile == oMobile)
                         continue;
@@ -228,29 +228,29 @@ protected:
                     Entity mobile = eMobile ? e.id : o;
                     Entity statik = eMobile ? o : e.id;
 
-                    m_pairs[mobile].push_back(statik);
+                    pairs[mobile].push_back(statik);
                 }
-                m_active.insert(e.id);
+                active.insert(e.id);
             }
             else
             {
-                m_active.erase(e.id);
+                active.erase(e.id);
             }
         }
 
-        return m_pairs;
+        return pairs;
     }
 
     AABB getAABB(Entity id)
     {
-        auto& pos = m_world.get<Position>(id);
-        auto& col = m_world.get<Collider>(id);
+        auto& pos = world.get<Position>(id);
+        auto& col = world.get<Collider>(id);
         return AABB{pos.x, pos.y, col.x, col.y};
     }
 
     void updateEntityCollision(Entity mobile, std::vector<Entity>& others)
     {
-        float delta = timer()->deltaTime();
+        float delta = timer()->deltaTime;
         float time = 1.0f;
         Vector2 normal;
 
@@ -258,8 +258,8 @@ protected:
         for (auto statik : others)
         {
             Vector2 tmp;
-            float time2 = SweptAABB(getAABB(mobile), getAABB(statik), m_world.get<Velocity>(mobile) * delta, tmp);
-            if (tmp.y >= 0 && m_world.all_of<Oneway>(statik)) continue;
+            float time2 = SweptAABB(getAABB(mobile), getAABB(statik), world.get<Velocity>(mobile) * delta, tmp);
+            if (tmp.y >= 0 && world.all_of<Oneway>(statik)) continue;
 
             if (time2)
                 time = min(time2, time);
@@ -273,14 +273,14 @@ protected:
             for (auto statik : others)
             {
                 Vector2 tmp;
-                float time2 = SweptAABB(getAABB(mobile), getAABB(statik), reject(m_world.get<Velocity>(mobile), normal) * delta, tmp);
-                if (tmp.y >= 0 && m_world.all_of<Oneway>(statik)) continue;
+                float time2 = SweptAABB(getAABB(mobile), getAABB(statik), reject(world.get<Velocity>(mobile), normal) * delta, tmp);
+                if (tmp.y >= 0 && world.all_of<Oneway>(statik)) continue;
                 time = min(time2, time);
             }
         }
 
-        auto& pos = m_world.get<Position>(mobile);
-        auto& vel = m_world.get<Velocity>(mobile);
+        auto& pos = world.get<Position>(mobile);
+        auto& vel = world.get<Velocity>(mobile);
         pos += reject(vel, normal) * time * delta;
     }
 
@@ -296,71 +296,71 @@ protected:
     {
         GameScene::initScene();
 
-        m_debugBatch = make_unique<DebugBatch>(device());
+        debugBatch = make_unique<DebugBatch>(device());
 
-        ThrowIfFailed(CreateWICTextureFromFile(device(), nullptr, _T("Resource/IRIS.PNG"), nullptr, &m_irisTexture));
+        ThrowIfFailed(CreateWICTextureFromFile(device(), nullptr, _T("Resource/IRIS.PNG"), nullptr, &irisTexture));
 
-        auto ground1 = m_world.create();
-        auto ground2 = m_world.create();
-        auto ground3 = m_world.create();
-        auto ground4 = m_world.create();
-        m_world.emplace<Position>(ground1, Position(0, 825));
-        m_world.emplace<Position>(ground2, Position(800, 660));
-        m_world.emplace<Position>(ground3, Position(1200, 50));
-        m_world.emplace<Position>(ground4, Position(-10, 0));
-        m_world.emplace<Collider>(ground1, Collider(1600, 50));
-        m_world.emplace<Collider>(ground2, Collider(800, 90));
-        m_world.emplace<Collider>(ground3, Collider(50, 800));
-        m_world.emplace<Collider>(ground4, Collider(10, 900));
-        m_world.emplace<DebugBox>(ground1, true);
-        m_world.emplace<DebugBox>(ground2);
-        m_world.emplace<DebugBox>(ground3);
-        m_world.emplace<Oneway>(ground2);
+        auto ground1 = world.create();
+        auto ground2 = world.create();
+        auto ground3 = world.create();
+        auto ground4 = world.create();
+        world.emplace<Position>(ground1, Position(0, 825));
+        world.emplace<Position>(ground2, Position(800, 660));
+        world.emplace<Position>(ground3, Position(1200, 50));
+        world.emplace<Position>(ground4, Position(-10, 0));
+        world.emplace<Collider>(ground1, Collider(1600, 50));
+        world.emplace<Collider>(ground2, Collider(800, 90));
+        world.emplace<Collider>(ground3, Collider(50, 800));
+        world.emplace<Collider>(ground4, Collider(10, 900));
+        world.emplace<DebugBox>(ground1, true);
+        world.emplace<DebugBox>(ground2);
+        world.emplace<DebugBox>(ground3);
+        world.emplace<Oneway>(ground2);
 
         for (int i = 0; i < 1000; i++)
         {
-            auto e = m_world.create();
-            m_world.emplace<Position>(e, Position(-800, 0));
-            m_world.emplace<Collider>(e, Collider(1, 1));
+            auto e = world.create();
+            world.emplace<Position>(e, Position(-800, 0));
+            world.emplace<Collider>(e, Collider(1, 1));
         }
 
-        auto iris1 = m_world.create();
-        auto iris2 = m_world.create();
-        m_world.emplace<Position>(iris1, Position(0, 0));
-        m_world.emplace<Position>(iris2, Position(100, 100));
-        m_world.emplace<Sprite>(iris1, m_irisTexture.Get());
-        m_world.emplace<Sprite>(iris2, m_irisTexture.Get());
+        auto iris1 = world.create();
+        auto iris2 = world.create();
+        world.emplace<Position>(iris1, Position(0, 0));
+        world.emplace<Position>(iris2, Position(100, 100));
+        world.emplace<Sprite>(iris1, irisTexture.Get());
+        world.emplace<Sprite>(iris2, irisTexture.Get());
 
-        m_player = m_world.create();
-        m_world.emplace<Position>(m_player, Position(200, -450));
-        m_world.emplace<Collider>(m_player, Collider(64, 150));
-        m_world.emplace<Velocity>(m_player);
-        m_world.emplace<DebugBox>(m_player);
-        m_world.emplace<Gravity>(m_player);
-        m_world.emplace<Player>(m_player);
+        player = world.create();
+        world.emplace<Position>(player, Position(200, -450));
+        world.emplace<Collider>(player, Collider(64, 150));
+        world.emplace<Velocity>(player);
+        world.emplace<DebugBox>(player);
+        world.emplace<Gravity>(player);
+        world.emplace<Player>(player);
 
         // build scene vertices
-        m_world.view<Position, Collider, DebugBox>(exclude<Velocity>).each(
+        world.view<Position, Collider, DebugBox>(exclude<Velocity>).each(
             [&] (const auto& id, const auto& position, const auto& size, const auto& debug)
             {
-                auto one = m_world.all_of<Oneway>(id);
+                auto one = world.all_of<Oneway>(id);
                 auto color = one ? Vector4(0, 0, 1, 1) : Vector4(1, 1, 1, 1);
                 if (debug.solid)
-                    m_debugBatch->putSolidRect(position, size, color);
+                    debugBatch->putSolidRect(position, size, color);
                 else
-                    m_debugBatch->putHollowRect(position, size, color);
+                    debugBatch->putHollowRect(position, size, color);
             }
         );
-        m_debugBatch->updateScene();
+        debugBatch->updateScene();
 
         // build endpoints
-        for (auto id : m_world.view<Position, Collider>())
+        for (auto id : world.view<Position, Collider>())
         {
-            m_endpoints.push_back(Endpoint(m_world, id, true));
-            m_endpoints.push_back(Endpoint(m_world, id, false));
+            endpoints.push_back(Endpoint(world, id, true));
+            endpoints.push_back(Endpoint(world, id, false));
 
-            if (m_world.all_of<Velocity>(id))
-                m_pairs[id] = {};
+            if (world.all_of<Velocity>(id))
+                pairs[id] = {};
         }
 
         // build the caches
@@ -383,9 +383,9 @@ protected:
         mPhysicsSystem->Update(Timer()->DeltaTime());
         */
 
-        float delta = timer()->deltaTime();
+        float delta = timer()->deltaTime;
 
-        m_world.view<Velocity, Gravity>().each(
+        world.view<Velocity, Gravity>().each(
             [=] (auto& velocity, auto& gravity) {
                 if (!gravity.ground)
                     velocity += Vector2(0, 1000) * delta;
@@ -393,7 +393,7 @@ protected:
             }
         );
 
-        m_world.view<Position, Velocity>(exclude<Collider>).each(
+        world.view<Position, Velocity>(exclude<Collider>).each(
             [=] (auto& position, auto& velocity) {
                 position += velocity * delta;
             }
@@ -418,42 +418,42 @@ protected:
         float x = cx * cos(a) - cy * sin(a);
         float y = cx * sin(a) + cy * cos(a);
 
-        auto& pos = m_world.get<Position>(m_player);
-        auto& size = m_world.get<Collider>(m_player);
+        auto& pos = world.get<Position>(player);
+        auto& size = world.get<Collider>(player);
 
         auto view = XMMatrixLookToLH(
             pos + size/2 - Vector3(x, y, 0),
             Vector3(0, 0, 1),
             Vector3(sin(-a), cos(-a), 0));
 
-        m_spriteBatch->Begin(
+        spriteBatch->Begin(
             SpriteSortMode_Deferred,
-            m_commonStates->AlphaBlend(),
-            m_commonStates->LinearWrap(),
-            m_commonStates->DepthDefault(),
-            m_commonStates->CullNone(),
+            commonStates->AlphaBlend(),
+            commonStates->LinearWrap(),
+            commonStates->DepthDefault(),
+            commonStates->CullNone(),
             nullptr, view);
 
-        m_world.view<Sprite, Position>().each(
+        world.view<Sprite, Position>().each(
             [&] (const auto& sprite, const auto& position)
             {
-                m_spriteBatch->Draw(sprite.image, position, nullptr, Colors::White, 0, Vector2(), 1, SpriteEffects_None, sprite.layerDepth);
+                spriteBatch->Draw(sprite.image, position, nullptr, Colors::White, 0, Vector2(), 1, SpriteEffects_None, sprite.layerDepth);
             }
         );
 
-        m_spriteBatch->End();
+        spriteBatch->End();
 
-        context()->OMSetBlendState(m_commonStates->Opaque(), nullptr, 0xFFFFFFFF);
-        context()->OMSetDepthStencilState(m_commonStates->DepthDefault(), 0);
-        context()->RSSetState(m_commonStates->CullNone());
-        m_debugBatch->drawScene(view);
+        context()->OMSetBlendState(commonStates->Opaque(), nullptr, 0xFFFFFFFF);
+        context()->OMSetDepthStencilState(commonStates->DepthDefault(), 0);
+        context()->RSSetState(commonStates->CullNone());
+        debugBatch->drawScene(view);
 
         // draw player and other moveable objects
-        for (auto& id : m_world.view<Position, Velocity, Collider, DebugBox>())
+        for (auto& id : world.view<Position, Velocity, Collider, DebugBox>())
         {
-            auto& pos = m_world.get<Position>(id);
-            auto& size = m_world.get<Collider>(id);
-            m_debugBatch->drawHollowSprite(pos, size, Vector4(1, 1, 1, 1), 0, view);
+            auto& pos = world.get<Position>(id);
+            auto& size = world.get<Collider>(id);
+            debugBatch->drawHollowSprite(pos, size, Vector4(1, 1, 1, 1), 0, view);
         }
 
         swapchain()->Present(0, 0);
@@ -462,10 +462,6 @@ protected:
 
 class LataleDoujin : public GameApplication
 {
-public:
-    LataleDoujin() : GameApplication(_T("La Tale Doujin"), 1600, 900) { }
-
-protected:
     void initScene() override
     {
         GameApplication::initScene();
@@ -496,7 +492,7 @@ int WINAPI WinMain (
 
 	LataleDoujin latale;
 
-	if (!latale.init())
+	if (!latale.init(_T("La Tale Doujin"), 1600, 900))
 		return -1;
 
 	return latale.run();

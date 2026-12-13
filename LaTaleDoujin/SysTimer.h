@@ -7,20 +7,17 @@ public:
     SysTimer();
     ~SysTimer();
 
-    float deltaTime();
-    INT64 queryTime();
-
     void tickrate(int tickrate);
-    INT64 interval();
-
     void synchronize();
     void tick();
 
 private:
-    HANDLE m_timer;
-    INT64 m_totalTime = 0;
-    INT64 m_lastTime = 0;
-    INT64 m_interval = 0;
-    float m_deltaTime = 0;
+    HANDLE timer;
+    INT64 totalTime = 0;
+    INT64 lastTime = 0;
+
+public:
+    INT64 interval = 0;
+    float deltaTime = 0;
 };
 
