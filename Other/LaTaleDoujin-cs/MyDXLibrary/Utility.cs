@@ -84,4 +84,14 @@ public static class Utility
 
         return view;
     }
+
+    public static (int, int) GetTextureSize(ID3D11ShaderResourceView view)
+    {
+        ID3D11Texture2D texture = view.Resource.QueryInterfaceOrNull<ID3D11Texture2D>();
+        if (texture != null)
+        {
+            return ((int)texture.Description.Width, (int)texture.Description.Height);
+        }
+        return (0, 0);
+    }
 }

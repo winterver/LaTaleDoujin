@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
 
@@ -20,7 +19,11 @@ public class GameScene
         Game = app;
     }
 
-    internal virtual void InitScene() { }
-    internal virtual void UpdateScene() { }
-    internal virtual void DrawScene() { }
+    internal void _initScene() { InitScene(); }
+    internal void _updateScene() { UpdateScene(); }
+    internal void _drawScene() { DrawScene(); }
+
+    protected virtual void InitScene() { }
+    protected virtual void UpdateScene() { }
+    protected virtual void DrawScene() { }
 }

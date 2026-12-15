@@ -23,7 +23,7 @@ public class GameApplication : D3D11Application
         {
             if (_task == null)
             {
-                _task = Task.Run(() => _next.InitScene());
+                _task = Task.Run(() => _next._initScene());
             }
             else if (_task.IsCompleted)
             {
@@ -34,11 +34,11 @@ public class GameApplication : D3D11Application
             }
         }
 
-        _current?.UpdateScene();       
+        _current?._updateScene();
     }
 
     protected override void DrawScene()
     {
-        _current?.DrawScene();       
+        _current?._drawScene();
     }
 }

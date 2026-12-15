@@ -43,6 +43,16 @@ public class D3D11Application : IDisposable
 
     public SystemTimer Timer { get; private set; } = new();
 
+    public void Dispose()
+    {
+        Context?.ClearState();
+        DepthStencilView?.Dispose();
+        RenderTargetView?.Dispose();
+        SwapChain?.Dispose();
+        Context?.Dispose();
+        Device?.Dispose();
+    }
+
     public D3D11Application(string title, int width, int height)
     {
         Title = title;
@@ -88,16 +98,6 @@ public class D3D11Application : IDisposable
     protected virtual void UpdateScene() { }
     protected virtual void DrawScene() { }
 
-    public void Dispose()
-    {
-        Context?.ClearState();
-        DepthStencilView?.Dispose();
-        RenderTargetView?.Dispose();
-        SwapChain?.Dispose();
-        Context?.Dispose();
-        Device?.Dispose();
-    }
-
     private unsafe bool InitWindow()
     {
         PCWSTR lpszClassName;
@@ -125,6 +125,7 @@ public class D3D11Application : IDisposable
             return false;
 
         RECT rect = new(0, 0, Width, Height);
+        var style = WS_OVERLAPPEDWINDOW & ~(WS_SIZEBOX|WS_MAXIMIZEBOX);
         AdjustWindowRect(ref rect, WS_OVERLAPPEDWINDOW, false);
 
         int width = rect.right - rect.left;
@@ -132,7 +133,6 @@ public class D3D11Application : IDisposable
         int x = (GetSystemMetrics(SM_CXSCREEN) - width)/2;
         int y = (GetSystemMetrics(SM_CYSCREEN) - height)/2;
 
-        var style = WS_OVERLAPPEDWINDOW & ~(WS_SIZEBOX|WS_MAXIMIZEBOX);
         Hwnd = CreateWindowEx(default, lpszClassName, title, style,
             x, y, width, height, default, default, wc.hInstance, null);
 

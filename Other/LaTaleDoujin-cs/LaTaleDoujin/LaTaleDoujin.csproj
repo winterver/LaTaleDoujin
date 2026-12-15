@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType Condition="$(Configuration)=='Debug'">Exe</OutputType>
+    <OutputType Condition="$(Configuration)!='Debug'">WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Vortice.Direct3D11" Version="*" />
+    <PackageReference Include="Vortice.Direct2D1" Version="*" />
+    <PackageReference Include="Vortice.DXGI" Version="*" />
+    <PackageReference Include="Vortice.D3DCompiler" Version="*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MyDXLibrary\MyDXLibrary.csproj" />
+  </ItemGroup>
+
+</Project>
