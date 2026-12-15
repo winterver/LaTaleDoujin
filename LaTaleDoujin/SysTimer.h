@@ -7,17 +7,19 @@ public:
     SysTimer();
     ~SysTimer();
 
-    void tickrate(int tickrate);
-    void synchronize();
-    void tick();
+    void Tickrate(int tickrate);
+    void Synchronize();
+    void Tick();
 
 private:
-    HANDLE timer;
-    INT64 totalTime = 0;
-    INT64 lastTime = 0;
+    HANDLE Timer;
+    INT64 TotalTime = 0;
+    INT64 LastTime = 0;
+    INT64 _Interval = 0;
+    float _DeltaTime = 0;
 
 public:
-    INT64 interval = 0;
-    float deltaTime = 0;
+    const INT64& Interval = _Interval;
+    const float& DeltaTime = _DeltaTime;
 };
 

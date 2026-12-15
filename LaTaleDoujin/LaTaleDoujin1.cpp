@@ -41,9 +41,9 @@ void LaTaleDoujin::InitScene()
 void LaTaleDoujin::UpdateScene()
 {
     mPlayer->Update();
-    if (IsKeyDown(Key::Right)) { mPlayer->MoveRight(); }
-    if (IsKeyDown(Key::Left)) { mPlayer->MoveLeft(); }
-    if (IsKeyHit(Key::Space)) { mPlayer->Jump(IsKeyDown(Key::Down)); }
+    if (IsKeyDown(DXKey::Right)) { mPlayer->MoveRight(); }
+    if (IsKeyDown(DXKey::Left)) { mPlayer->MoveLeft(); }
+    if (IsKeyHit(DXKey::Space)) { mPlayer->Jump(IsKeyDown(DXKey::Down)); }
 
     mPhysicsSystem->Update(mTimer.DeltaTime());
 }

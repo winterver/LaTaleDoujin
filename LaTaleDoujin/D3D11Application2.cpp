@@ -8,7 +8,7 @@
 #include <cassert>
 
 using namespace DirectX;
-using Tracker = Keyboard::KeyboardStateTracker;
+using DXTracker = Keyboard::KeyboardStateTracker;
 
 struct D3D11Application1::Impl
 {
@@ -32,7 +32,7 @@ struct D3D11Application1::Impl
     D3D11_VIEWPORT mViewport = { };
 
     unique_ptr<Keyboard> mKeyboard;
-    unique_ptr<Tracker> mTracker;
+    unique_ptr<DXTracker> mTracker;
     unique_ptr<Mouse> mMouse;
 
 
@@ -223,7 +223,7 @@ struct D3D11Application1::Impl
         OnResize();
 
         mKeyboard = make_unique<Keyboard>();
-        mTracker = make_unique<Tracker>();
+        mTracker = make_unique<DXTracker>();
         mMouse = make_unique<Mouse>();
         mMouse->SetWindow(mhWnd);
 

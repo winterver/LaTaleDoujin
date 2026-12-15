@@ -43,160 +43,160 @@ DebugBatch::DebugBatch(ID3D11Device* device)
         { "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
     };
 
-    CD3D11_BUFFER_DESC bufferDesc(sizeof(constants), D3D11_BIND_CONSTANT_BUFFER, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
+    CD3D11_BUFFER_DESC bufferDesc(sizeof(Constants), D3D11_BIND_CONSTANT_BUFFER, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
 
-    this->device = device;
-    this->device->GetImmediateContext(&context);
+    Device = device;
+    Device->GetImmediateContext(&Context);
 
     ThrowIfFailed(D3DCompile(source, sizeof(source), nullptr, nullptr, nullptr, "VSMain", "vs_5_0", 0, 0, &vertexBlob, nullptr));
     ThrowIfFailed(D3DCompile(source, sizeof(source), nullptr, nullptr, nullptr, "PSMain", "ps_5_0", 0, 0, &pixelBlob, nullptr));
-    ThrowIfFailed(device->CreateVertexShader(vertexBlob->GetBufferPointer(), vertexBlob->GetBufferSize(), nullptr, &vertexShader));
-    ThrowIfFailed(device->CreatePixelShader(pixelBlob->GetBufferPointer(), pixelBlob->GetBufferSize(), nullptr, &pixelShader));
-    ThrowIfFailed(device->CreateInputLayout(layoutDesc, ARRAYSIZE(layoutDesc), vertexBlob->GetBufferPointer(), vertexBlob->GetBufferSize(), &layout));
-    ThrowIfFailed(device->CreateBuffer(&bufferDesc, nullptr, &constantBuffer));
+    ThrowIfFailed(device->CreateVertexShader(vertexBlob->GetBufferPointer(), vertexBlob->GetBufferSize(), nullptr, &VertexShader));
+    ThrowIfFailed(device->CreatePixelShader(pixelBlob->GetBufferPointer(), pixelBlob->GetBufferSize(), nullptr, &PixelShader));
+    ThrowIfFailed(device->CreateInputLayout(layoutDesc, ARRAYSIZE(layoutDesc), vertexBlob->GetBufferPointer(), vertexBlob->GetBufferSize(), &Layout));
+    ThrowIfFailed(device->CreateBuffer(&bufferDesc, nullptr, &ConstantBuffer));
 
-    putHollowRect(Vector2(0, 0), Vector2(1, 1));
-    putSolidRect(Vector2(0, 0), Vector2(1, 1));
-    updateScene();
+    PutHollowRect(Vector2(0, 0), Vector2(1, 1));
+    PutSolidRect(Vector2(0, 0), Vector2(1, 1));
+    UpdateScene();
 }
 
-void DebugBatch::putLine(Vector2 point1, Vector2 point2, Vector4 color, float depth)
+void DebugBatch::PutLine(Vector2 point1, Vector2 point2, Vector4 color, float depth)
 {
-    lines.push_back(point1.x); lines.push_back(point1.y); lines.push_back(depth);
-    lines.push_back(color.x); lines.push_back(color.y); lines.push_back(color.z); lines.push_back(color.w);
-    lines.push_back(point2.x); lines.push_back(point2.y); lines.push_back(depth);
-    lines.push_back(color.x); lines.push_back(color.y); lines.push_back(color.z); lines.push_back(color.w);
+    Lines.push_back(point1.x); Lines.push_back(point1.y); Lines.push_back(depth);
+    Lines.push_back(color.x); Lines.push_back(color.y); Lines.push_back(color.z); Lines.push_back(color.w);
+    Lines.push_back(point2.x); Lines.push_back(point2.y); Lines.push_back(depth);
+    Lines.push_back(color.x); Lines.push_back(color.y); Lines.push_back(color.z); Lines.push_back(color.w);
 }
 
-void DebugBatch::putHollowRect(Vector2 position, Vector2 size, Vector4 color, float depth)
+void DebugBatch::PutHollowRect(Vector2 position, Vector2 size, Vector4 color, float depth)
 {
-    putLine(position, position+Vector2(size.x, 0), color, depth);
-    putLine(position+Vector2(size.x, 0), position+size, color, depth);
-    putLine(position+size, position+Vector2(0, size.y), color, depth);
-    putLine(position+Vector2(0, size.y), position, color, depth);
+    PutLine(position, position+Vector2(size.x, 0), color, depth);
+    PutLine(position+Vector2(size.x, 0), position+size, color, depth);
+    PutLine(position+size, position+Vector2(0, size.y), color, depth);
+    PutLine(position+Vector2(0, size.y), position, color, depth);
 }
 
-void DebugBatch::putSolidRect(Vector2 position, Vector2 size, Vector4 color, float depth)
+void DebugBatch::PutSolidRect(Vector2 position, Vector2 size, Vector4 color, float depth)
 {
-    solids.push_back(position.x); solids.push_back(position.y); solids.push_back(depth);
-    solids.push_back(color.x); solids.push_back(color.y); solids.push_back(color.z); solids.push_back(color.w);
-    solids.push_back(position.x+size.x); solids.push_back(position.y); solids.push_back(depth);
-    solids.push_back(color.x); solids.push_back(color.y); solids.push_back(color.z); solids.push_back(color.w);
-    solids.push_back(position.x+size.x); solids.push_back(position.y+size.y); solids.push_back(depth);
-    solids.push_back(color.x); solids.push_back(color.y); solids.push_back(color.z); solids.push_back(color.w);
+    Solids.push_back(position.x); Solids.push_back(position.y); Solids.push_back(depth);
+    Solids.push_back(color.x); Solids.push_back(color.y); Solids.push_back(color.z); Solids.push_back(color.w);
+    Solids.push_back(position.x+size.x); Solids.push_back(position.y); Solids.push_back(depth);
+    Solids.push_back(color.x); Solids.push_back(color.y); Solids.push_back(color.z); Solids.push_back(color.w);
+    Solids.push_back(position.x+size.x); Solids.push_back(position.y+size.y); Solids.push_back(depth);
+    Solids.push_back(color.x); Solids.push_back(color.y); Solids.push_back(color.z); Solids.push_back(color.w);
 
-    solids.push_back(position.x+size.x); solids.push_back(position.y+size.y); solids.push_back(depth);
-    solids.push_back(color.x); solids.push_back(color.y); solids.push_back(color.z); solids.push_back(color.w);
-    solids.push_back(position.x); solids.push_back(position.y+size.y); solids.push_back(depth);
-    solids.push_back(color.x); solids.push_back(color.y); solids.push_back(color.z); solids.push_back(color.w);
-    solids.push_back(position.x); solids.push_back(position.y); solids.push_back(depth);
-    solids.push_back(color.x); solids.push_back(color.y); solids.push_back(color.z); solids.push_back(color.w);
+    Solids.push_back(position.x+size.x); Solids.push_back(position.y+size.y); Solids.push_back(depth);
+    Solids.push_back(color.x); Solids.push_back(color.y); Solids.push_back(color.z); Solids.push_back(color.w);
+    Solids.push_back(position.x); Solids.push_back(position.y+size.y); Solids.push_back(depth);
+    Solids.push_back(color.x); Solids.push_back(color.y); Solids.push_back(color.z); Solids.push_back(color.w);
+    Solids.push_back(position.x); Solids.push_back(position.y); Solids.push_back(depth);
+    Solids.push_back(color.x); Solids.push_back(color.y); Solids.push_back(color.z); Solids.push_back(color.w);
 }
 
-void DebugBatch::clearScene()
+void DebugBatch::ClearScene()
 {
-    lineBuffer.Reset();
-    solidBuffer.Reset();
-    lines.clear();
-    solids.clear();
+    LineBuffer.Reset();
+    SolidBuffer.Reset();
+    Lines.clear();
+    Solids.clear();
 
-    putHollowRect(Vector2(0, 0), Vector2(1, 1));
-    putSolidRect(Vector2(0, 0), Vector2(1, 1));
-    updateScene();
+    PutHollowRect(Vector2(0, 0), Vector2(1, 1));
+    PutSolidRect(Vector2(0, 0), Vector2(1, 1));
+    UpdateScene();
 }
 
-void DebugBatch::updateScene()
+void DebugBatch::UpdateScene()
 {
     {
-        CD3D11_BUFFER_DESC desc(lines.size() * 4, D3D11_BIND_VERTEX_BUFFER, D3D11_USAGE_IMMUTABLE);
-        D3D11_SUBRESOURCE_DATA data = { lines.data(), 0, 0 };
-        ThrowIfFailed(device->CreateBuffer(&desc, &data, &lineBuffer));
+        CD3D11_BUFFER_DESC desc(Lines.size() * 4, D3D11_BIND_VERTEX_BUFFER, D3D11_USAGE_IMMUTABLE);
+        D3D11_SUBRESOURCE_DATA data = { Lines.data(), 0, 0 };
+        ThrowIfFailed(Device->CreateBuffer(&desc, &data, &LineBuffer));
     }
 
     {
-        CD3D11_BUFFER_DESC desc(solids.size() * 4, D3D11_BIND_VERTEX_BUFFER, D3D11_USAGE_IMMUTABLE);
-        D3D11_SUBRESOURCE_DATA data = { solids.data(), 0, 0 };
-        ThrowIfFailed(device->CreateBuffer(&desc, &data, &solidBuffer));
+        CD3D11_BUFFER_DESC desc(Solids.size() * 4, D3D11_BIND_VERTEX_BUFFER, D3D11_USAGE_IMMUTABLE);
+        D3D11_SUBRESOURCE_DATA data = { Solids.data(), 0, 0 };
+        ThrowIfFailed(Device->CreateBuffer(&desc, &data, &SolidBuffer));
     }
 }
 
-void DebugBatch::drawScene(Matrix transform)
+void DebugBatch::DrawScene(Matrix transform)
 {
-    if (!lineBuffer && !solidBuffer)
+    if (!LineBuffer && !SolidBuffer)
         return;
 
-    prepare(transform, Vector4(1, 1, 1, 1));
+    Prepare(transform, Vector4(1, 1, 1, 1));
 
     UINT stride = 28;
     UINT offset = 0;
     D3D11_BUFFER_DESC desc;
 
-    lineBuffer->GetDesc(&desc);
+    LineBuffer->GetDesc(&desc);
     int count = desc.ByteWidth / 28;
 
     if (count > 8)
     {
-        context->IASetVertexBuffers(0, 1, lineBuffer.GetAddressOf(), &stride, &offset);
-        context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
-        context->Draw(count - 8, 8);
+        Context->IASetVertexBuffers(0, 1, LineBuffer.GetAddressOf(), &stride, &offset);
+        Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+        Context->Draw(count - 8, 8);
     }
 
-    solidBuffer->GetDesc(&desc);
+    SolidBuffer->GetDesc(&desc);
     count = desc.ByteWidth / 28;
 
     if (count > 6)
     {
-        context->IASetVertexBuffers(0, 1, solidBuffer.GetAddressOf(), &stride, &offset);
-        context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-        context->Draw(count - 6, 6);
+        Context->IASetVertexBuffers(0, 1, SolidBuffer.GetAddressOf(), &stride, &offset);
+        Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        Context->Draw(count - 6, 6);
     }
 }
 
-void DebugBatch::drawHollowSprite(Vector2 position, Vector2 size, Vector4 color, float depth, Matrix transform)
+void DebugBatch::DrawHollowSprite(Vector2 position, Vector2 size, Vector4 color, float depth, Matrix transform)
 {
     Matrix scale = XMMatrixScalingFromVector(Vector3(size.x, size.y, 1));
     Matrix translation = XMMatrixTranslationFromVector(Vector3(position.x, position.y, depth));
-    prepare(scale * translation * transform, color);
+    Prepare(scale * translation * transform, color);
 
     UINT stride = 28;
     UINT offset = 0;
 
-    context->IASetVertexBuffers(0, 1, lineBuffer.GetAddressOf(), &stride, &offset);
-    context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
-    context->Draw(8, 0);
+    Context->IASetVertexBuffers(0, 1, LineBuffer.GetAddressOf(), &stride, &offset);
+    Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+    Context->Draw(8, 0);
 }
 
-void DebugBatch::drawSolidSprite(Vector2 position, Vector2 size, Vector4 color, float depth, Matrix transform)
+void DebugBatch::DrawSolidSprite(Vector2 position, Vector2 size, Vector4 color, float depth, Matrix transform)
 {
     Matrix scale = XMMatrixScalingFromVector(Vector3(size.x, size.y, 1));
     Matrix translation = XMMatrixTranslationFromVector(Vector3(position.x, position.y, depth));
-    prepare(scale * translation * transform, color);
+    Prepare(scale * translation * transform, color);
 
     UINT stride = 28;
     UINT offset = 0;
 
-    context->IASetVertexBuffers(0, 1, solidBuffer.GetAddressOf(), &stride, &offset);
-    context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    context->Draw(6, 0);
+    Context->IASetVertexBuffers(0, 1, SolidBuffer.GetAddressOf(), &stride, &offset);
+    Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    Context->Draw(6, 0);
 }
 
-void DebugBatch::prepare(Matrix transform, Vector4 color)
+void DebugBatch::Prepare(Matrix transform, Vector4 color)
 {
     UINT numViewports = 1;
     D3D11_VIEWPORT viewport;
-    context->RSGetViewports(&numViewports, &viewport);
+    Context->RSGetViewports(&numViewports, &viewport);
 
     Matrix view = XMMatrixOrthographicOffCenterLH(0, viewport.Width, viewport.Height, 0, 0, 1);
-    constants.MVP = (transform * view).Transpose();
-    constants.color = color;
+    Constants.MVP = (transform * view).Transpose();
+    Constants.Color = color;
 
     D3D11_MAPPED_SUBRESOURCE map;
-    ThrowIfFailed(context->Map(constantBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &map));
-    CopyMemory(map.pData, &constants, sizeof(constants));
-    context->Unmap(constantBuffer.Get(), 0);
+    ThrowIfFailed(Context->Map(ConstantBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &map));
+    CopyMemory(map.pData, &Constants, sizeof(Constants));
+    Context->Unmap(ConstantBuffer.Get(), 0);
 
-    context->IASetInputLayout(layout.Get());
-    context->VSSetShader(vertexShader.Get(), nullptr, 0);
-    context->PSSetShader(pixelShader.Get(), nullptr, 0);
-    context->VSSetConstantBuffers(0, 1, constantBuffer.GetAddressOf());
+    Context->IASetInputLayout(Layout.Get());
+    Context->VSSetShader(VertexShader.Get(), nullptr, 0);
+    Context->PSSetShader(PixelShader.Get(), nullptr, 0);
+    Context->VSSetConstantBuffers(0, 1, ConstantBuffer.GetAddressOf());
 }

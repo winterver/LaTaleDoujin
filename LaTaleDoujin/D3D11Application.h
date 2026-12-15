@@ -6,54 +6,51 @@
 #include <Keyboard.h>
 #include <Mouse.h>
 
+using DXKeyboard = DirectX::Keyboard;
+using DXMouse = DirectX::Mouse;
+using DXKey = DXKeyboard::Keys;
+using DXTracker = DXKeyboard::KeyboardStateTracker;
+
 class D3D11Application
 {
-    using Keyboard = DirectX::Keyboard;
-    using Mouse = DirectX::Mouse;
-    using Key = Keyboard::Keys;
-    using Tracker = Keyboard::KeyboardStateTracker;
-
 public:
     D3D11Application(const TCHAR* title, int width, int height);
     ~D3D11Application();
 
-    bool init();
-    int run();
-
-    bool keyDown(Key key);
-    bool keyHit(Key key);
+    bool Init();
+    int Run();
 
 private:
-    bool initWindow();
-    bool initDirect3D();
-    void resize();
+    bool InitWindow();
+    bool InitDirect3D();
+    void Resize();
 
 protected:
-    virtual void initScene();
-    virtual void updateScene();
-    virtual void drawScene();
+    virtual void InitScene();
+    virtual void UpdateScene();
+    virtual void DrawScene();
 
 protected:
-    const TCHAR* title;
-    int width;
-    int height;
+    const TCHAR* Title;
+    int Width;
+    int Height;
 
     HWND hWnd = nullptr;
-    UINT msaaQuality = 0;
-    bool enableMsaa = true;
+    UINT MsaaQuality = 0;
+    bool EnableMsaa = true;
 
-    SysTimer timer;
+    SysTimer Timer;
 
-    ComPtr<ID3D11Device> device;
-    ComPtr<ID3D11DeviceContext> context;
-    ComPtr<IDXGISwapChain> swapchain;
+    ComPtr<ID3D11Device> Device;
+    ComPtr<ID3D11DeviceContext> Context;
+    ComPtr<IDXGISwapChain> Swapchain;
 
-    ComPtr<ID3D11RenderTargetView> renderTargetView;
-    ComPtr<ID3D11DepthStencilView> depthStencilView;
-    D3D11_VIEWPORT viewport = { };
+    ComPtr<ID3D11RenderTargetView> RenderTargetView;
+    ComPtr<ID3D11DepthStencilView> DepthStencilView;
+    D3D11_VIEWPORT Viewport = { };
 
-    unique_ptr<Keyboard> keyboard;
-    unique_ptr<Tracker> tracker;
-    unique_ptr<Mouse> mouse;
+    unique_ptr<DXKeyboard> Keyboard;
+    unique_ptr<DXTracker> Tracker;
+    unique_ptr<DXMouse> Mouse;
 };
 

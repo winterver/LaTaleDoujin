@@ -14,7 +14,6 @@
 
 using namespace DirectX;
 using namespace DirectX::SimpleMath;
-using Key = Keyboard::Keys;
 
 using Registry = entt::registry;
 using Entity = entt::entity;
@@ -136,79 +135,79 @@ class Physics
 {
 public:
     Physics(Registry& world, SysTimer* timer)
-        : world(world), timer(timer) { }
+        : World(world), Timer(timer) { }
 
-    void addEntity(Entity id)
+    void AddEntity(Entity id)
     {
-        endpoints.push_back(Endpoint(world, id, true));
-        endpoints.push_back(Endpoint(world, id, false));
+        Endpoints.push_back(Endpoint(World, id, true));
+        Endpoints.push_back(Endpoint(World, id, false));
 
-        if (world.all_of<Velocity>(id))
-            pairs[id] = {};
+        if (World.all_of<Velocity>(id))
+            Pairs[id] = {};
     }
 
-    void prepare()
+    void Prepare()
     {
-        if (first)
-            broadphase();
+        if (First)
+            Broadphase();
     }
 
-    void updateCollision()
+    void UpdateCollision()
     {
-        for (auto& [mobile, others] : broadphase())
+        for (auto& [mobile, others] : Broadphase())
         {
-            updateEntityCollision(mobile, others);
+            UpdateEntityCollision(mobile, others);
         }
     }
 
 private:
-    Registry& world;
-    SysTimer* timer;
+    Registry& World;
+    SysTimer* Timer;
 
-    std::unordered_map<Entity, std::vector<Entity>> pairs;
-    std::unordered_set<Entity> active;
-    std::vector<Endpoint> endpoints;
-    bool first = true;
+    std::unordered_map<Entity, std::vector<Entity>> Pairs;
+    std::unordered_set<Entity> Active;
+    std::vector<Endpoint> Endpoints;
+    bool First = true;
 
-    decltype(pairs)& broadphase()
+    decltype(Pairs)& Broadphase()
     {
         bool changed;
 
-        if (first)
+        if (First)
         {
-            first = false;
+            First = false;
             changed = true;
-            std::sort(endpoints.begin(), endpoints.end(),
+            std::sort(Endpoints.begin(), Endpoints.end(),
                 [&](Endpoint& l, Endpoint& r)
                 {
-                    return l.get(world, 0) < r.get(world, 0);
+                    return l.get(World, 0) < r.get(World, 0);
                 }
             );
         }
         else
         {
-            changed = insertionSort(world, endpoints, timer->deltaTime);
+            changed = insertionSort(World, Endpoints, Timer->DeltaTime);
         }
 
         if (!changed)
-            return pairs;
+            return Pairs;
 
-        for (auto& [_, vec] : pairs)
+        for (auto& [_, vec] : Pairs)
         {
             vec.clear();
         }
 
-        active.clear();
+        Active.clear();
 
-        for (auto& e : endpoints)
+        for (auto& e : Endpoints)
         {
             if (e.start())
             {
-                for (auto o : active)
+                for (auto o : Active)
                 {
                     // WARN: all_of is slow on first call
-                    bool eMobile = world.all_of<Velocity>(e.id);
-                    bool oMobile = world.all_of<Velocity>(o);
+                    bool eMobile = World.all_of<Velocity>(e.id);
+                    bool oMobile = World.all_of<Velocity>(o);
 
                     if (eMobile == oMobile)
                         continue;
@@ -216,22 +215,22 @@ private:
                     Entity mobile = eMobile ? e.id : o;
                     Entity statik = eMobile ? o : e.id;
 
-                    pairs[mobile].push_back(statik);
+                    Pairs[mobile].push_back(statik);
                 }
-                active.insert(e.id);
+                Active.insert(e.id);
             }
             else
             {
-                active.erase(e.id);
+                Active.erase(e.id);
             }
         }
 
-        return pairs;
+        return Pairs;
     }
 
-    void updateEntityCollision(Entity mobile, std::vector<Entity>& others)
+    void UpdateEntityCollision(Entity mobile, std::vector<Entity>& others)
     {
-        float delta = timer->deltaTime;
+        float delta = Timer->DeltaTime;
         float time = 1.0f;
         Vector2 normal;
 
@@ -239,8 +238,8 @@ private:
         for (auto statik : others)
         {
             Vector2 tmp;
-            float time2 = SweptAABB(getAABB(mobile), getAABB(statik), world.get<Velocity>(mobile) * delta, tmp);
-            if (tmp.y >= 0 && world.all_of<Oneway>(statik)) continue;
+            float time2 = SweptAABB(getAABB(mobile), getAABB(statik), World.get<Velocity>(mobile) * delta, tmp);
+            if (tmp.y >= 0 && World.all_of<Oneway>(statik)) continue;
 
             if (time2)
                 time = min(time2, time);
@@ -254,14 +253,14 @@ private:
             for (auto statik : others)
             {
                 Vector2 tmp;
-                float time2 = SweptAABB(getAABB(mobile), getAABB(statik), reject(world.get<Velocity>(mobile), normal) * delta, tmp);
-                if (tmp.y >= 0 && world.all_of<Oneway>(statik)) continue;
+                float time2 = SweptAABB(getAABB(mobile), getAABB(statik), reject(World.get<Velocity>(mobile), normal) * delta, tmp);
+                if (tmp.y >= 0 && World.all_of<Oneway>(statik)) continue;
                 time = min(time2, time);
             }
         }
 
-        auto& pos = world.get<Position>(mobile);
-        auto& vel = world.get<Velocity>(mobile);
+        auto& pos = World.get<Position>(mobile);
+        auto& vel = World.get<Velocity>(mobile);
         pos += reject(vel, normal) * time * delta;
     } 
 
@@ -297,8 +296,8 @@ private:
 
     AABB getAABB(Entity id)
     {
-        auto& pos = world.get<Position>(id);
-        auto& col = world.get<Collider>(id);
+        auto& pos = World.get<Position>(id);
+        auto& col = World.get<Collider>(id);
         return AABB{pos.x, pos.y, col.x, col.y};
     }
 
@@ -314,94 +313,90 @@ public:
     TestScene(GameApplication* game) : GameScene(game) { }
 
 protected:
-    unique_ptr<DebugBatch> debugBatch;
-    ComPtr<ID3D11ShaderResourceView> irisTexture;
+    unique_ptr<DebugBatch> Debug;
+    ComPtr<ID3D11ShaderResourceView> Iris;
 
-    Registry world;
-    unique_ptr<Physics> phys;
+    Registry World;
+    unique_ptr<Physics> Phys;
 
-    Entity player{};
+    Entity Player{};
 
-    void initScene() override
+    void InitScene() override
     {
-        GameScene::initScene();
+        Debug = make_unique<DebugBatch>(Device);
 
-        debugBatch = make_unique<DebugBatch>(device());
+        CreateWICTextureFromFile(Device, nullptr, _T("Resource/IRIS.PNG"), nullptr, &Iris);
 
-        CreateWICTextureFromFile(device(), nullptr, _T("Resource/IRIS.PNG"), nullptr, &irisTexture);
+        Phys = make_unique<Physics>(World, Timer);
 
-        phys = make_unique<Physics>(world, timer());
-
-        auto ground1 = world.create();
-        auto ground2 = world.create();
-        auto ground3 = world.create();
-        auto ground4 = world.create();
-        world.emplace<Position>(ground1, Position(0, 825));
-        world.emplace<Position>(ground2, Position(800, 660));
-        world.emplace<Position>(ground3, Position(1200, 50));
-        world.emplace<Position>(ground4, Position(-10, 0));
-        world.emplace<Collider>(ground1, Collider(1600, 50));
-        world.emplace<Collider>(ground2, Collider(800, 90));
-        world.emplace<Collider>(ground3, Collider(50, 800));
-        world.emplace<Collider>(ground4, Collider(10, 900));
-        world.emplace<DebugBox>(ground1, true);
-        world.emplace<DebugBox>(ground2);
-        world.emplace<DebugBox>(ground3);
-        world.emplace<Oneway>(ground2);
+        auto ground1 = World.create();
+        auto ground2 = World.create();
+        auto ground3 = World.create();
+        auto ground4 = World.create();
+        World.emplace<Position>(ground1, Position(0, 825));
+        World.emplace<Position>(ground2, Position(800, 660));
+        World.emplace<Position>(ground3, Position(1200, 50));
+        World.emplace<Position>(ground4, Position(-10, 0));
+        World.emplace<Collider>(ground1, Collider(1600, 50));
+        World.emplace<Collider>(ground2, Collider(800, 90));
+        World.emplace<Collider>(ground3, Collider(50, 800));
+        World.emplace<Collider>(ground4, Collider(10, 900));
+        World.emplace<DebugBox>(ground1, true);
+        World.emplace<DebugBox>(ground2);
+        World.emplace<DebugBox>(ground3);
+        World.emplace<Oneway>(ground2);
 
         for (int i = 0; i < 1000; i++)
         {
-            auto e = world.create();
-            world.emplace<Position>(e, Position(-800, 0));
-            world.emplace<Collider>(e, Collider(1, 1));
+            auto e = World.create();
+            World.emplace<Position>(e, Position(-800, 0));
+            World.emplace<Collider>(e, Collider(1, 1));
         }
 
-        auto iris1 = world.create();
-        auto iris2 = world.create();
-        world.emplace<Position>(iris1, Position(0, 0));
-        world.emplace<Position>(iris2, Position(100, 100));
-        world.emplace<Sprite>(iris1, irisTexture.Get());
-        world.emplace<Sprite>(iris2, irisTexture.Get());
+        auto iris1 = World.create();
+        auto iris2 = World.create();
+        World.emplace<Position>(iris1, Position(0, 0));
+        World.emplace<Position>(iris2, Position(100, 100));
+        World.emplace<Sprite>(iris1, Iris.Get());
+        World.emplace<Sprite>(iris2, Iris.Get());
 
-        player = world.create();
-        world.emplace<Position>(player, Position(200, -450));
-        world.emplace<Collider>(player, Collider(64, 150));
-        world.emplace<Velocity>(player);
-        world.emplace<DebugBox>(player);
-        world.emplace<Gravity>(player);
-        world.emplace<Player>(player);
+        Player = World.create();
+        World.emplace<Position>(Player, Position(200, -450));
+        World.emplace<Collider>(Player, Collider(64, 150));
+        World.emplace<Velocity>(Player);
+        World.emplace<DebugBox>(Player);
+        World.emplace<Gravity>(Player);
+        World.emplace<::Player>(Player);
 
         // build scene vertices
-        world.view<Position, Collider, DebugBox>(exclude<Velocity>).each(
+        World.view<Position, Collider, DebugBox>(exclude<Velocity>).each(
             [&] (const auto& id, const auto& position, const auto& size, const auto& debug)
             {
-                auto one = world.all_of<Oneway>(id);
+                auto one = World.all_of<Oneway>(id);
                 auto color = one ? Vector4(0, 0, 1, 1) : Vector4(1, 1, 1, 1);
                 if (debug.solid)
-                    debugBatch->putSolidRect(position, size, color);
+                    Debug->PutSolidRect(position, size, color);
                 else
-                    debugBatch->putHollowRect(position, size, color);
+                    Debug->PutHollowRect(position, size, color);
             }
         );
-        debugBatch->updateScene();
+        Debug->UpdateScene();
 
         // build endpoints
-        for (auto id : world.view<Position, Collider>())
+        for (auto id : World.view<Position, Collider>())
         {
-            phys->addEntity(id);
+            Phys->AddEntity(id);
         }
 
         // build caches
-        phys->prepare();
+        Phys->Prepare();
 
         // prevent large delta time at initial frame
-        timer()->synchronize();
+        Timer->Synchronize();
     }
 
-    void updateScene() override
+    void UpdateScene() override
     {
-        GameScene::updateScene();
-
         /*
         player_->Update();
         if (mGame->IsKeyDown(Key::Right)) { player_->MoveRight(); }
@@ -411,9 +406,9 @@ protected:
         mPhysicsSystem->Update(Timer()->DeltaTime());
         */
 
-        float delta = timer()->deltaTime;
+        float delta = Timer->DeltaTime;
 
-        world.view<Velocity, Gravity>().each(
+        World.view<Velocity, Gravity>().each(
             [=] (auto& velocity, auto& gravity) {
                 if (!gravity.ground)
                     velocity += Vector2(0, 1000) * delta;
@@ -421,21 +416,19 @@ protected:
             }
         );
 
-        world.view<Position, Velocity>(exclude<Collider>).each(
+        World.view<Position, Velocity>(exclude<Collider>).each(
             [=] (auto& position, auto& velocity) {
                 position += velocity * delta;
             }
         );
 
-        phys->updateCollision();
+        Phys->UpdateCollision();
     }
 
-    void drawScene() override
+    void DrawScene() override
     {
-        GameScene::drawScene();
-
-        context()->ClearRenderTargetView(renderTargetView(), Colors::CornflowerBlue);
-        context()->ClearDepthStencilView(depthStencilView(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
+        Context->ClearRenderTargetView(RenderTargetView, Colors::CornflowerBlue);
+        Context->ClearDepthStencilView(DepthStencilView, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
 
         static float a = 0;
         //a += Timer()->DeltaTime();
@@ -446,45 +439,45 @@ protected:
         float x = cx * cos(a) - cy * sin(a);
         float y = cx * sin(a) + cy * cos(a);
 
-        auto& pos = world.get<Position>(player);
-        auto& size = world.get<Collider>(player);
+        auto& pos = World.get<Position>(Player);
+        auto& size = World.get<Collider>(Player);
 
         auto view = XMMatrixLookToLH(
             pos + size/2 - Vector3(x, y, 0),
             Vector3(0, 0, 1),
             Vector3(sin(-a), cos(-a), 0));
 
-        spriteBatch->Begin(
+        SpriteBatch->Begin(
             SpriteSortMode_Deferred,
-            commonStates->AlphaBlend(),
-            commonStates->LinearWrap(),
-            commonStates->DepthDefault(),
-            commonStates->CullNone(),
+            CommonStates->AlphaBlend(),
+            CommonStates->LinearWrap(),
+            CommonStates->DepthDefault(),
+            CommonStates->CullNone(),
             nullptr, view);
 
-        world.view<Sprite, Position>().each(
+        World.view<Sprite, Position>().each(
             [&] (const auto& sprite, const auto& position)
             {
-                spriteBatch->Draw(sprite.image, position, nullptr, Colors::White, 0, Vector2(), 1, SpriteEffects_None, sprite.layerDepth);
+                SpriteBatch->Draw(sprite.image, position, nullptr, Colors::White, 0, Vector2(), 1, SpriteEffects_None, sprite.layerDepth);
             }
         );
 
-        spriteBatch->End();
+        SpriteBatch->End();
 
-        context()->OMSetBlendState(commonStates->Opaque(), nullptr, 0xFFFFFFFF);
-        context()->OMSetDepthStencilState(commonStates->DepthDefault(), 0);
-        context()->RSSetState(commonStates->CullNone());
-        debugBatch->drawScene(view);
+        Context->OMSetBlendState(CommonStates->Opaque(), nullptr, 0xFFFFFFFF);
+        Context->OMSetDepthStencilState(CommonStates->DepthDefault(), 0);
+        Context->RSSetState(CommonStates->CullNone());
+        Debug->DrawScene(view);
 
         // draw player and other moveable objects
-        for (auto& id : world.view<Position, Velocity, Collider, DebugBox>())
+        for (auto& id : World.view<Position, Velocity, Collider, DebugBox>())
         {
-            auto& pos = world.get<Position>(id);
-            auto& size = world.get<Collider>(id);
-            debugBatch->drawHollowSprite(pos, size, Vector4(1, 1, 1, 1), 0, view);
+            auto& pos = World.get<Position>(id);
+            auto& size = World.get<Collider>(id);
+            Debug->DrawHollowSprite(pos, size, Vector4(1, 1, 1, 1), 0, view);
         }
 
-        swapchain()->Present(0, 0);
+        Swapchain->Present(0, 0);
     }
 };
 
@@ -493,13 +486,15 @@ class LaTaleDoujin : public GameApplication
 public:
     LaTaleDoujin()
         : GameApplication(_T("La Tale Doujin"), 1600, 900)
-    { }
+    {
+        EnableMsaa = false;
+    }
 
 private:
-    void initScene() override
+    void InitScene() override
     {
-        GameApplication::initScene();
-        changeScene(make_unique<TestScene>(this));
+        GameApplication::InitScene();
+        ChangeScene(make_unique<TestScene>(this));
     }
 };
 
@@ -526,8 +521,8 @@ int WINAPI WinMain (
 
 	LaTaleDoujin latale;
 
-	if (!latale.init())
+	if (!latale.Init())
 		return -1;
 
-	return latale.run();
+	return latale.Run();
 }

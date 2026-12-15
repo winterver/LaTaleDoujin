@@ -14,41 +14,41 @@ static INT64 queryTime()
 
 SysTimer::SysTimer()
 {
-    timer = CreateWaitableTimerEx(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);;
-    tickrate(60);
+    Timer = CreateWaitableTimerEx(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);;
+    Tickrate(60);
 }
 
 SysTimer::~SysTimer()
 {
-    CloseHandle(timer);
+    CloseHandle(Timer);
 }
 
-void SysTimer::tickrate(int tickrate)
+void SysTimer::Tickrate(int tickrate)
 {
     if (tickrate > 0)
-        interval = INT64(1e9) / tickrate;
+        _Interval = INT64(1e9) / tickrate;
     else
-        interval = 0;
+        _Interval = 0;
 
-    synchronize();
+    Synchronize();
 }
 
-void SysTimer::synchronize()
+void SysTimer::Synchronize()
 {
-    lastTime = queryTime();
-    totalTime = lastTime;
+    LastTime = queryTime();
+    TotalTime = LastTime;
 }
 
-void SysTimer::tick()
+void SysTimer::Tick()
 {
-    totalTime += interval;
+    TotalTime += _Interval;
 
     while (true)
     {
-        INT64 remaining = totalTime - queryTime();
+        INT64 remaining = TotalTime - queryTime();
 
         if (remaining <= 2000000) {
-            while (queryTime() < totalTime)
+            while (queryTime() < TotalTime)
                 std::this_thread::yield();
             break;
         }
@@ -58,11 +58,11 @@ void SysTimer::tick()
         LARGE_INTEGER due;
         due.QuadPart = -hus; // Unit of SetWaitableTimer is 100ns. And the value should be negative.
 
-        if (SetWaitableTimerEx(timer, &due, 0, NULL, NULL, NULL, 0))
-            WaitForSingleObject(timer, INFINITE);
+        if (SetWaitableTimerEx(Timer, &due, 0, NULL, NULL, NULL, 0))
+            WaitForSingleObject(Timer, INFINITE);
     }
 
     INT64 now = queryTime();
-    deltaTime = float((now - lastTime) / 1e9);
-    lastTime = now;
+    _DeltaTime = float((now - LastTime) / 1e9);
+    LastTime = now;
 }

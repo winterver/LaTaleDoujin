@@ -3,10 +3,11 @@
 #include <CommonStates.h>
 #include <SpriteBatch.h>
 
+using DXCommonStates = DirectX::CommonStates;
+using DXSpriteBatch = DirectX::SpriteBatch;
+
 class GameScene
 {
-    using CommonStates = DirectX::CommonStates;
-    using SpriteBatch = DirectX::SpriteBatch;
     friend class GameApplication;
 
 public:
@@ -14,20 +15,22 @@ public:
     virtual ~GameScene();
 
 protected:
-    virtual void initScene();
-    virtual void updateScene();
-    virtual void drawScene();
+    virtual void InitScene();
+    virtual void UpdateScene();
+    virtual void DrawScene();
 
 protected:
-    GameApplication* game;
-    PROPERTY(timer, &game->timer)
-    PROPERTY(device, game->device.Get())
-    PROPERTY(context, game->context.Get())
-    PROPERTY(swapchain, game->swapchain.Get())
-    PROPERTY(renderTargetView, game->renderTargetView.Get())
-    PROPERTY(depthStencilView, game->depthStencilView.Get())
+    SysTimer* const Timer;
+    ID3D11Device* const Device;
+    ID3D11DeviceContext* const Context;
+    IDXGISwapChain* const Swapchain;
+    ID3D11RenderTargetView* const RenderTargetView;
+    ID3D11DepthStencilView* const DepthStencilView;
+    DXKeyboard* const Keyboard;
+    DXTracker* const Tracker;
+    DXMouse* const Mouse;
 
-    unique_ptr<CommonStates> commonStates;
-    unique_ptr<SpriteBatch> spriteBatch;
+    const unique_ptr<DXCommonStates> CommonStates;
+    const unique_ptr<DXSpriteBatch> SpriteBatch;
 };
 

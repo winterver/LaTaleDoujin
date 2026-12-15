@@ -4,25 +4,32 @@
 
 class GameScene;
 
-class GameApplication : public D3D11Application
+class GameApplication : private D3D11Application
 {
     friend class GameScene;
 
 public:
-    GameApplication(const TCHAR* title, int width, int height);
+    using D3D11Application::D3D11Application;
     ~GameApplication();
 
-protected:
-    virtual void initScene() override;
-    virtual void updateScene() override;
-    virtual void drawScene() override;
+    using D3D11Application::Init;
+    using D3D11Application::Run;
 
-    void changeScene(unique_ptr<GameScene> scene);
+protected:
+    void ChangeScene(unique_ptr<GameScene> scene);
+
+    virtual void InitScene() override;
+    virtual void UpdateScene() override;
+    virtual void DrawScene() override;
+
+protected:
+    using D3D11Application::MsaaQuality;
+    using D3D11Application::EnableMsaa;
 
 private:
-    unique_ptr<GameScene> currentScene;
-    unique_ptr<GameScene> nextScene;
-    unique_ptr<std::thread> loader;
-    bool finished{};
+    unique_ptr<GameScene> CurrentScene;
+    unique_ptr<GameScene> NextScene;
+    unique_ptr<std::thread> Loader;
+    bool Finished{};
 };
 

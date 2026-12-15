@@ -19,15 +19,15 @@ static LRESULT WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 
     case WM_ACTIVATE:
     case WM_ACTIVATEAPP:
-        Mouse::ProcessMessage(msg, wParam, lParam);
-        Keyboard::ProcessMessage(msg, wParam, lParam);
+        DXMouse::ProcessMessage(msg, wParam, lParam);
+        DXKeyboard::ProcessMessage(msg, wParam, lParam);
         break;
 
     case WM_KEYUP:
     case WM_KEYDOWN:
     case WM_SYSKEYUP:
     case WM_SYSKEYDOWN:
-        Keyboard::ProcessMessage(msg, wParam, lParam);
+        DXKeyboard::ProcessMessage(msg, wParam, lParam);
         break;
 
     case WM_INPUT:
@@ -42,7 +42,7 @@ static LRESULT WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
     case WM_MOUSEWHEEL:
     case WM_XBUTTONDOWN:
     case WM_XBUTTONUP:
-        Mouse::ProcessMessage(msg, wParam, lParam);
+        DXMouse::ProcessMessage(msg, wParam, lParam);
         break;
     }
 
@@ -50,22 +50,22 @@ static LRESULT WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 }
 
 D3D11Application::D3D11Application(const TCHAR* title, int width, int height)
-    : title(title), width(width), height(height) { }
+    : Title(title), Width(width), Height(height) { }
 
 D3D11Application::~D3D11Application()
 {
-    if (context)
-        context->ClearState();
+    if (Context)
+        Context->ClearState();
 }
 
-bool D3D11Application::init()
+bool D3D11Application::Init()
 {
-    bool ret = initWindow() && initDirect3D();
-    initScene();
+    bool ret = InitWindow() && InitDirect3D();
+    InitScene();
     return ret;
 }
 
-int D3D11Application::run()
+int D3D11Application::Run()
 {
     MSG msg = { };
 
@@ -77,33 +77,23 @@ int D3D11Application::run()
             DispatchMessage(&msg);
         }
         else {
-            auto state = keyboard->GetState();
-            tracker->Update(state);
-            timer.tick();
+            auto state = Keyboard->GetState();
+            Tracker->Update(state);
+            Timer.Tick();
 
-            updateScene();
-            drawScene();
+            UpdateScene();
+            DrawScene();
         }
     }
 
     return (int)msg.wParam;
 }
 
-void D3D11Application::initScene() { }
-void D3D11Application::updateScene() { }
-void D3D11Application::drawScene() { }
+void D3D11Application::InitScene() { }
+void D3D11Application::UpdateScene() { }
+void D3D11Application::DrawScene() { }
 
-bool D3D11Application::keyDown(Key key)
-{
-    return keyboard->GetState().IsKeyDown(key);
-}
-
-bool D3D11Application::keyHit(Key key)
-{
-    return tracker->IsKeyPressed(key);
-}
-
-bool D3D11Application::initWindow()
+bool D3D11Application::InitWindow()
 {
     WNDCLASS wc = { };
     wc.style = CS_HREDRAW | CS_VREDRAW;
@@ -118,13 +108,13 @@ bool D3D11Application::initWindow()
         return false;
 
     DWORD flags = WS_OVERLAPPEDWINDOW & ~(WS_SIZEBOX | WS_MAXIMIZEBOX);
-    RECT rect = { 0, 0, width, height };
+    RECT rect = { 0, 0, Width, Height };
     AdjustWindowRect(&rect, flags, false);
 
     int w = rect.right - rect.left;
     int h = rect.bottom - rect.top;
 
-    hWnd = CreateWindow(wc.lpszClassName, title, flags,
+    hWnd = CreateWindow(wc.lpszClassName, Title, flags,
         (GetSystemMetrics(SM_CXSCREEN) - w)/2,
         (GetSystemMetrics(SM_CYSCREEN) - h)/2,
         w, h, 0, 0, wc.hInstance, this);
@@ -138,7 +128,7 @@ bool D3D11Application::initWindow()
     return true;
 }
 
-bool D3D11Application::initDirect3D()
+bool D3D11Application::InitDirect3D()
 {
     HRESULT hr;
     UINT createDeviceFlags = 0;
@@ -170,7 +160,7 @@ bool D3D11Application::initDirect3D()
         {
             hr = D3D11CreateDevice(nullptr, driverType, nullptr, createDeviceFlags,
                 featureLevels + featureLevelIndex, numFeatureLevels - featureLevelIndex,
-                D3D11_SDK_VERSION, &device, nullptr, &context);
+                D3D11_SDK_VERSION, &Device, nullptr, &Context);
 
             if (SUCCEEDED(hr))
                 break;
@@ -183,15 +173,15 @@ bool D3D11Application::initDirect3D()
     if (FAILED(hr))
         return false;
 
-    device->CheckMultisampleQualityLevels(DXGI_FORMAT_R8G8B8A8_UNORM, 4, &msaaQuality);
-    assert(msaaQuality > 0);
+    Device->CheckMultisampleQualityLevels(DXGI_FORMAT_R8G8B8A8_UNORM, 4, &MsaaQuality);
+    assert(MsaaQuality > 0);
 
     ComPtr<IDXGIDevice> dxgiDevice;
     ComPtr<IDXGIAdapter> dxgiAdapter;
     ComPtr<IDXGIFactory1> dxgiFactory1; // dx11.0 => dxgi 1.1
     ComPtr<IDXGIFactory2> dxgiFactory2; // dx11.1 => dxgi 1.2
 
-    device.As(&dxgiDevice);
+    Device.As(&dxgiDevice);
     dxgiDevice->GetAdapter(&dxgiAdapter);
     dxgiAdapter->GetParent(IID_PPV_ARGS(&dxgiFactory1));
 
@@ -200,14 +190,14 @@ bool D3D11Application::initDirect3D()
     {
         DXGI_SWAP_CHAIN_DESC1 swapchainDesc = { };
 
-        swapchainDesc.Width = width;
-        swapchainDesc.Height = height;
+        swapchainDesc.Width = Width;
+        swapchainDesc.Height = Height;
         swapchainDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 
-        if (enableMsaa)
+        if (EnableMsaa)
         {
             swapchainDesc.SampleDesc.Count = 4;
-            swapchainDesc.SampleDesc.Quality = msaaQuality - 1;
+            swapchainDesc.SampleDesc.Quality = MsaaQuality - 1;
         }
         else
         {
@@ -229,15 +219,15 @@ bool D3D11Application::initDirect3D()
         fullscreenDesc.Windowed = TRUE;
 
         ComPtr<IDXGISwapChain1> swapchain1;
-        dxgiFactory2->CreateSwapChainForHwnd(device.Get(), hWnd, &swapchainDesc, &fullscreenDesc, nullptr, &swapchain1);
-        swapchain1.As(&swapchain);
+        dxgiFactory2->CreateSwapChainForHwnd(Device.Get(), hWnd, &swapchainDesc, &fullscreenDesc, nullptr, &swapchain1);
+        swapchain1.As(&Swapchain);
     }
     else
     {
         DXGI_SWAP_CHAIN_DESC swapchainDesc = { };
 
-        swapchainDesc.BufferDesc.Width = width;
-        swapchainDesc.BufferDesc.Height = height;
+        swapchainDesc.BufferDesc.Width = Width;
+        swapchainDesc.BufferDesc.Height = Height;
         swapchainDesc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 
         swapchainDesc.BufferDesc.RefreshRate.Numerator = 60;
@@ -245,10 +235,10 @@ bool D3D11Application::initDirect3D()
         swapchainDesc.BufferDesc.Scaling = DXGI_MODE_SCALING_UNSPECIFIED;
         swapchainDesc.BufferDesc.ScanlineOrdering = DXGI_MODE_SCANLINE_ORDER_UNSPECIFIED;
 
-        if (enableMsaa)
+        if (EnableMsaa)
         {
             swapchainDesc.SampleDesc.Count = 4;
-            swapchainDesc.SampleDesc.Quality = msaaQuality - 1;
+            swapchainDesc.SampleDesc.Quality = MsaaQuality - 1;
         }
         else
         {
@@ -264,48 +254,48 @@ bool D3D11Application::initDirect3D()
         swapchainDesc.OutputWindow = hWnd;
         swapchainDesc.Windowed = TRUE;
 
-        dxgiFactory1->CreateSwapChain(device.Get(), &swapchainDesc, &swapchain);
+        dxgiFactory1->CreateSwapChain(Device.Get(), &swapchainDesc, &Swapchain);
     }
 
     // Disable Alt+Enter toggle fullscreen.
     dxgiFactory1->MakeWindowAssociation(hWnd, DXGI_MWA_NO_ALT_ENTER | DXGI_MWA_NO_WINDOW_CHANGES);
 
-    resize();
+    Resize();
 
-    keyboard = make_unique<Keyboard>();
-    tracker = make_unique<Tracker>();
-    mouse = make_unique<Mouse>();
-    mouse->SetWindow(hWnd);
+    Keyboard = make_unique<DXKeyboard>();
+    Tracker = make_unique<DXTracker>();
+    Mouse = make_unique<DXMouse>();
+    Mouse->SetWindow(hWnd);
 
     return true;
 }
 
-void D3D11Application::resize()
+void D3D11Application::Resize()
 {
-    assert(context);
-    assert(device);
-    assert(swapchain);
+    assert(Context);
+    assert(Device);
+    assert(Swapchain);
 
-    renderTargetView.Reset();
-    depthStencilView.Reset();
+    RenderTargetView.Reset();
+    DepthStencilView.Reset();
 
     ComPtr<ID3D11Texture2D> backBuffer;
-    swapchain->ResizeBuffers(1, width, height, DXGI_FORMAT_R8G8B8A8_UNORM, 0);
-    swapchain->GetBuffer(0, IID_PPV_ARGS(&backBuffer));
-    device->CreateRenderTargetView(backBuffer.Get(), nullptr, &renderTargetView);
+    Swapchain->ResizeBuffers(1, Width, Height, DXGI_FORMAT_R8G8B8A8_UNORM, 0);
+    Swapchain->GetBuffer(0, IID_PPV_ARGS(&backBuffer));
+    Device->CreateRenderTargetView(backBuffer.Get(), nullptr, &RenderTargetView);
 
     D3D11_TEXTURE2D_DESC depthStencilDesc;
 
-    depthStencilDesc.Width = width;
-    depthStencilDesc.Height = height;
+    depthStencilDesc.Width = Width;
+    depthStencilDesc.Height = Height;
     depthStencilDesc.MipLevels = 1;
     depthStencilDesc.ArraySize = 1;
     depthStencilDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
 
-    if (enableMsaa)
+    if (EnableMsaa)
     {
         depthStencilDesc.SampleDesc.Count = 4;
-        depthStencilDesc.SampleDesc.Quality = msaaQuality - 1;
+        depthStencilDesc.SampleDesc.Quality = MsaaQuality - 1;
     }
     else
     {
@@ -319,18 +309,18 @@ void D3D11Application::resize()
     depthStencilDesc.MiscFlags = 0;
 
     ComPtr<ID3D11Texture2D> depthStencilBuffer;
-    device->CreateTexture2D(&depthStencilDesc, nullptr, &depthStencilBuffer);
-    device->CreateDepthStencilView(depthStencilBuffer.Get(), nullptr, &depthStencilView);
+    Device->CreateTexture2D(&depthStencilDesc, nullptr, &depthStencilBuffer);
+    Device->CreateDepthStencilView(depthStencilBuffer.Get(), nullptr, &DepthStencilView);
 
     // ComPtr::operator& => reference_count--, equivalent to ComPtr::ReleaseAndGetAddressOf
-    context->OMSetRenderTargets(1, renderTargetView.GetAddressOf(), depthStencilView.Get());
+    Context->OMSetRenderTargets(1, RenderTargetView.GetAddressOf(), DepthStencilView.Get());
 
-    viewport.TopLeftX = 0;
-    viewport.TopLeftY = 0;
-    viewport.Width = float(width);
-    viewport.Height = float(height);
-    viewport.MinDepth = 0.0f;
-    viewport.MaxDepth = 1.0f;
+    Viewport.TopLeftX = 0;
+    Viewport.TopLeftY = 0;
+    Viewport.Width = float(Width);
+    Viewport.Height = float(Height);
+    Viewport.MinDepth = 0.0f;
+    Viewport.MaxDepth = 1.0f;
 
-    context->RSSetViewports(1, &viewport);
+    Context->RSSetViewports(1, &Viewport);
 }
