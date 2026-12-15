@@ -22,112 +22,43 @@ using entt::exclude;
 struct Position : Vector2 { using Vector2::Vector2; };
 struct Velocity : Vector2 { using Vector2::Vector2; };
 struct Collider : Vector2 { using Vector2::Vector2; };
-struct DebugBox { bool solid{}; };
+struct DebugBox { bool Solid{}; };
 
-struct Oneway { int _dummy; };
-struct Gravity { bool ground{}; };
+struct Oneway { int _Dummy; };
+struct Gravity { bool Ground{}; };
 struct Player {};
 
 struct Sprite {
-    ID3D11ShaderResourceView* image{};
-    float layerDepth{};
+    ID3D11ShaderResourceView* Image{};
+    float LayerDepth{};
 };
-
-struct AABB
-{
-    float x, y;
-    float w, h;
-};
-
-static bool SimpleAABB(const AABB& b1, const AABB& b2) {
-    float l = b2.x - (b1.x + b1.w);
-    float r = (b2.x + b2.w) - b1.x;
-    float t = (b2.y + b2.h) - b1.y;
-    float b = b2.y - (b1.y + b1.h);
-    return !(l >= 0 || r <= 0 || t <= 0 || b >= 0);
-}
-
-static float SweptAABB(const AABB& b1, const AABB& b2, const Vector2& vel, Vector2& normal) {
-    float xInvEntry, yInvEntry;
-    float xInvExit, yInvExit;
-    float xEntry, yEntry;
-    float xExit, yExit;
-    float entryTime;
-    float exitTime;
-
-    AABB broad {
-        vel.x > 0 ? b1.x : b1.x + vel.x,
-        vel.y > 0 ? b1.y : b1.y + vel.y,
-        b1.w + std::abs(vel.x),
-        b1.h + std::abs(vel.y),
-    };
-
-    if (!SimpleAABB(broad, b2))
-    {
-        normal = { 0, 0 };
-        return 1.0f;
-    }
-
-    xInvEntry = (vel.x > 0) ? b2.x - (b1.x + b1.w) : (b2.x + b2.w) - b1.x;
-    xInvExit  = (vel.x > 0) ? (b2.x + b2.w) - b1.x : b2.x - (b1.x + b1.w);
-    yInvEntry = (vel.y > 0) ? b2.y - (b1.y + b1.h) : (b2.y + b2.h) - b1.y;
-    yInvExit  = (vel.y > 0) ? (b2.y + b2.h) - b1.y : b2.y - (b1.y + b1.h);
-
-    // When distance < 1, make it zero.
-    // So as to prevent accidental penetration caused by floating point error
-    if (std::abs(xInvEntry) < 1.0f) xInvEntry = 0;
-    if (std::abs(xInvExit) < 1.0f) xInvExit = 0;
-    if (std::abs(yInvEntry) < 1.0f) yInvEntry = 0;
-    if (std::abs(yInvExit) < 1.0f) yInvExit = 0;
-
-    xEntry = std::abs(vel.x) < 1e-5f ? -INFINITY : xInvEntry / vel.x;
-    xExit  = std::abs(vel.x) < 1e-5f ?  INFINITY : xInvExit  / vel.x;
-    yEntry = std::abs(vel.y) < 1e-5f ? -INFINITY : yInvEntry / vel.y;
-    yExit  = std::abs(vel.y) < 1e-5f ?  INFINITY : yInvExit  / vel.y;
-
-    entryTime = max(xEntry, yEntry);
-    exitTime  = min(xExit, yExit);
-
-    if (entryTime > exitTime || (xEntry < 0 && yEntry < 0) || xEntry > 1.0f || yEntry > 1.0f)
-    {
-        normal = { 0, 0 };
-        return 1.0f;
-    }
-
-    if (xEntry > yEntry)
-        normal = { xInvEntry < 0 ? 1.0f : -1.0f, 0.0f };
-    else
-        normal = { 0.0f, yInvEntry < 0 ? 1.0f : -1.0f };
-
-    return entryTime;
-}
 
 struct Endpoint
 {
-    Entity id;
-    float width;
+    Entity ID;
+    float Width;
 
     Endpoint(Registry& world, Entity id, bool bStart)
     {
-        this->id = id;
-        width = bStart ? 0 : world.get<Collider>(id).x;
+        this->ID = id;
+        Width = bStart ? 0 : world.get<Collider>(id).x;
     }
 
-    bool start()
+    bool Start()
     {
-        return bool(width);
+        return bool(Width);
     }
 
-    float get(Registry& world, float delta)
+    float Get(Registry& world, float delta)
     {
-        auto pos = world.get<Position>(id);
-        if (!world.all_of<Velocity>(id))
-            return pos.x + width;
+        auto pos = world.get<Position>(ID);
+        if (!world.all_of<Velocity>(ID))
+            return pos.x + Width;
 
-        float x = world.get<Velocity>(id).x * delta;
-        if ((x < 0 && start()) || (x > 0 && !start()))
-            return pos.x + width + x;
-        return pos.x + width;
+        float x = world.get<Velocity>(ID).x * delta;
+        if ((x < 0 && Start()) || (x > 0 && !Start()))
+            return pos.x + Width + x;
+        return pos.x + Width;
     }
 };
 
@@ -180,13 +111,13 @@ private:
             std::sort(Endpoints.begin(), Endpoints.end(),
                 [&](Endpoint& l, Endpoint& r)
                 {
-                    return l.get(World, 0) < r.get(World, 0);
+                    return l.Get(World, 0) < r.Get(World, 0);
                 }
             );
         }
         else
         {
-            changed = insertionSort(World, Endpoints, Timer->DeltaTime);
+            changed = InsertionSort(World, Endpoints, Timer->DeltaTime);
         }
 
         if (!changed)
@@ -201,27 +132,27 @@ private:
 
         for (auto& e : Endpoints)
         {
-            if (e.start())
+            if (e.Start())
             {
                 for (auto o : Active)
                 {
                     // WARN: all_of is slow on first call
-                    bool eMobile = World.all_of<Velocity>(e.id);
+                    bool eMobile = World.all_of<Velocity>(e.ID);
                     bool oMobile = World.all_of<Velocity>(o);
 
                     if (eMobile == oMobile)
                         continue;
 
-                    Entity mobile = eMobile ? e.id : o;
-                    Entity statik = eMobile ? o : e.id;
+                    Entity mobile = eMobile ? e.ID : o;
+                    Entity statik = eMobile ? o : e.ID;
 
                     Pairs[mobile].push_back(statik);
                 }
-                Active.insert(e.id);
+                Active.insert(e.ID);
             }
             else
             {
-                Active.erase(e.id);
+                Active.erase(e.ID);
             }
         }
 
@@ -238,7 +169,7 @@ private:
         for (auto statik : others)
         {
             Vector2 tmp;
-            float time2 = SweptAABB(getAABB(mobile), getAABB(statik), World.get<Velocity>(mobile) * delta, tmp);
+            float time2 = SweptAABB(GetAABB(mobile), GetAABB(statik), World.get<Velocity>(mobile) * delta, tmp);
             if (tmp.y >= 0 && World.all_of<Oneway>(statik)) continue;
 
             if (time2)
@@ -253,7 +184,7 @@ private:
             for (auto statik : others)
             {
                 Vector2 tmp;
-                float time2 = SweptAABB(getAABB(mobile), getAABB(statik), reject(World.get<Velocity>(mobile), normal) * delta, tmp);
+                float time2 = SweptAABB(GetAABB(mobile), GetAABB(statik), reject(World.get<Velocity>(mobile), normal) * delta, tmp);
                 if (tmp.y >= 0 && World.all_of<Oneway>(statik)) continue;
                 time = min(time2, time);
             }
@@ -265,7 +196,76 @@ private:
     } 
 
 private:
-    static bool insertionSort(Registry& world, std::vector<Endpoint>& endpoints, float delta)
+    struct AABB
+    {
+        float x, y;
+        float w, h;
+    };
+
+    static bool SimpleAABB(const AABB& b1, const AABB& b2) {
+        float l = b2.x - (b1.x + b1.w);
+        float r = (b2.x + b2.w) - b1.x;
+        float t = (b2.y + b2.h) - b1.y;
+        float b = b2.y - (b1.y + b1.h);
+        return !(l >= 0 || r <= 0 || t <= 0 || b >= 0);
+    }
+
+    static float SweptAABB(const AABB& b1, const AABB& b2, const Vector2& vel, Vector2& normal) {
+        float xInvEntry, yInvEntry;
+        float xInvExit, yInvExit;
+        float xEntry, yEntry;
+        float xExit, yExit;
+        float entryTime;
+        float exitTime;
+
+        AABB broad {
+            vel.x > 0 ? b1.x : b1.x + vel.x,
+            vel.y > 0 ? b1.y : b1.y + vel.y,
+            b1.w + std::abs(vel.x),
+            b1.h + std::abs(vel.y),
+        };
+
+        if (!SimpleAABB(broad, b2))
+        {
+            normal = { 0, 0 };
+            return 1.0f;
+        }
+
+        xInvEntry = (vel.x > 0) ? b2.x - (b1.x + b1.w) : (b2.x + b2.w) - b1.x;
+        xInvExit  = (vel.x > 0) ? (b2.x + b2.w) - b1.x : b2.x - (b1.x + b1.w);
+        yInvEntry = (vel.y > 0) ? b2.y - (b1.y + b1.h) : (b2.y + b2.h) - b1.y;
+        yInvExit  = (vel.y > 0) ? (b2.y + b2.h) - b1.y : b2.y - (b1.y + b1.h);
+
+        // When distance < 1, make it zero.
+        // So as to prevent accidental penetration caused by floating point error
+        if (std::abs(xInvEntry) < 1.0f) xInvEntry = 0;
+        if (std::abs(xInvExit) < 1.0f) xInvExit = 0;
+        if (std::abs(yInvEntry) < 1.0f) yInvEntry = 0;
+        if (std::abs(yInvExit) < 1.0f) yInvExit = 0;
+
+        xEntry = std::abs(vel.x) < 1e-5f ? -INFINITY : xInvEntry / vel.x;
+        xExit  = std::abs(vel.x) < 1e-5f ?  INFINITY : xInvExit  / vel.x;
+        yEntry = std::abs(vel.y) < 1e-5f ? -INFINITY : yInvEntry / vel.y;
+        yExit  = std::abs(vel.y) < 1e-5f ?  INFINITY : yInvExit  / vel.y;
+
+        entryTime = max(xEntry, yEntry);
+        exitTime  = min(xExit, yExit);
+
+        if (entryTime > exitTime || (xEntry < 0 && yEntry < 0) || xEntry > 1.0f || yEntry > 1.0f)
+        {
+            normal = { 0, 0 };
+            return 1.0f;
+        }
+
+        if (xEntry > yEntry)
+            normal = { xInvEntry < 0 ? 1.0f : -1.0f, 0.0f };
+        else
+            normal = { 0.0f, yInvEntry < 0 ? 1.0f : -1.0f };
+
+        return entryTime;
+    }
+
+    static bool InsertionSort(Registry& world, std::vector<Endpoint>& endpoints, float delta)
     {
         bool changed = false;
         auto first = endpoints.begin();
@@ -273,7 +273,7 @@ private:
 
         auto comp = [&] (Endpoint& l, Endpoint& r)
         {
-            return l.get(world, delta) < r.get(world, delta);
+            return l.Get(world, delta) < r.Get(world, delta);
         };
 
         for (auto it = first + 1; it != last; ++it)
@@ -294,7 +294,7 @@ private:
         return changed;
     }
 
-    AABB getAABB(Entity id)
+    AABB GetAABB(Entity id)
     {
         auto& pos = World.get<Position>(id);
         auto& col = World.get<Collider>(id);
@@ -374,7 +374,7 @@ protected:
             {
                 auto one = World.all_of<Oneway>(id);
                 auto color = one ? Vector4(0, 0, 1, 1) : Vector4(1, 1, 1, 1);
-                if (debug.solid)
+                if (debug.Solid)
                     Debug->PutSolidRect(position, size, color);
                 else
                     Debug->PutHollowRect(position, size, color);
@@ -410,7 +410,7 @@ protected:
 
         World.view<Velocity, Gravity>().each(
             [=] (auto& velocity, auto& gravity) {
-                if (!gravity.ground)
+                if (!gravity.Ground)
                     velocity += Vector2(0, 1000) * delta;
                 velocity.Clamp(Vector2(), Vector2(1000, 2000));
             }
@@ -458,7 +458,7 @@ protected:
         World.view<Sprite, Position>().each(
             [&] (const auto& sprite, const auto& position)
             {
-                SpriteBatch->Draw(sprite.image, position, nullptr, Colors::White, 0, Vector2(), 1, SpriteEffects_None, sprite.layerDepth);
+                SpriteBatch->Draw(sprite.Image, position, nullptr, Colors::White, 0, Vector2(), 1, SpriteEffects_None, sprite.LayerDepth);
             }
         );
 
@@ -486,9 +486,7 @@ class LaTaleDoujin : public GameApplication
 public:
     LaTaleDoujin()
         : GameApplication(_T("La Tale Doujin"), 1600, 900)
-    {
-        EnableMsaa = false;
-    }
+    { }
 
 private:
     void InitScene() override

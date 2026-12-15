@@ -15,11 +15,11 @@ private:
     HANDLE Timer;
     INT64 TotalTime = 0;
     INT64 LastTime = 0;
-    INT64 _Interval = 0;
-    float _DeltaTime = 0;
+    INT64 Interval_ = 0;
+    float DeltaTime_ = 0;
 
 public:
-    const INT64& Interval = _Interval;
-    const float& DeltaTime = _DeltaTime;
+    const INT64& Interval = Interval_;
+    const float& DeltaTime = DeltaTime_;
 };
 

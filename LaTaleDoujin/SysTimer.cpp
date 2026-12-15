@@ -26,9 +26,9 @@ SysTimer::~SysTimer()
 void SysTimer::Tickrate(int tickrate)
 {
     if (tickrate > 0)
-        _Interval = INT64(1e9) / tickrate;
+        Interval_ = INT64(1e9) / tickrate;
     else
-        _Interval = 0;
+        Interval_ = 0;
 
     Synchronize();
 }
@@ -41,7 +41,7 @@ void SysTimer::Synchronize()
 
 void SysTimer::Tick()
 {
-    TotalTime += _Interval;
+    TotalTime += Interval_;
 
     while (true)
     {
@@ -63,6 +63,6 @@ void SysTimer::Tick()
     }
 
     INT64 now = queryTime();
-    _DeltaTime = float((now - LastTime) / 1e9);
+    DeltaTime_ = float((now - LastTime) / 1e9);
     LastTime = now;
 }
