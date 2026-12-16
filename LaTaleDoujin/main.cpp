@@ -173,7 +173,7 @@ private:
             if (tmp.y >= 0 && World.all_of<Oneway>(statik)) continue;
 
             if (time2)
-                time = min(time2, time);
+                time = std::min(time2, time);
             else
                 normal = tmp;
         }
@@ -186,14 +186,14 @@ private:
                 Vector2 tmp;
                 float time2 = SweptAABB(GetAABB(mobile), GetAABB(statik), reject(World.get<Velocity>(mobile), normal) * delta, tmp);
                 if (tmp.y >= 0 && World.all_of<Oneway>(statik)) continue;
-                time = min(time2, time);
+                time = std::min(time2, time);
             }
         }
 
         auto& pos = World.get<Position>(mobile);
         auto& vel = World.get<Velocity>(mobile);
         pos += reject(vel, normal) * time * delta;
-    } 
+    }
 
 private:
     struct AABB
@@ -227,7 +227,7 @@ private:
 
         if (!SimpleAABB(broad, b2))
         {
-            normal = { 0, 0 };
+            normal = Vector2();
             return 1.0f;
         }
 
@@ -248,19 +248,19 @@ private:
         yEntry = std::abs(vel.y) < 1e-5f ? -INFINITY : yInvEntry / vel.y;
         yExit  = std::abs(vel.y) < 1e-5f ?  INFINITY : yInvExit  / vel.y;
 
-        entryTime = max(xEntry, yEntry);
-        exitTime  = min(xExit, yExit);
+        entryTime = std::max(xEntry, yEntry);
+        exitTime  = std::min(xExit, yExit);
 
         if (entryTime > exitTime || (xEntry < 0 && yEntry < 0) || xEntry > 1.0f || yEntry > 1.0f)
         {
-            normal = { 0, 0 };
+            normal = Vector2();
             return 1.0f;
         }
 
         if (xEntry > yEntry)
-            normal = { xInvEntry < 0 ? 1.0f : -1.0f, 0.0f };
+            normal = Vector2(xInvEntry < 0 ? 1.0f : -1.0f, 0.0f);
         else
-            normal = { 0.0f, yInvEntry < 0 ? 1.0f : -1.0f };
+            normal = Vector2(0.0f, yInvEntry < 0 ? 1.0f : -1.0f);
 
         return entryTime;
     }
@@ -443,7 +443,7 @@ protected:
         auto& size = World.get<Collider>(Player);
 
         auto view = XMMatrixLookToLH(
-            pos + size/2 - Vector3(x, y, 0),
+            Vector3(pos + size/2) - Vector3(x, y, 0),
             Vector3(0, 0, 1),
             Vector3(sin(-a), cos(-a), 0));
 
