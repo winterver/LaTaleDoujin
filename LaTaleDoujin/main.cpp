@@ -4,6 +4,7 @@
 #include <WICTextureLoader.h>
 
 #include "entt.hpp"
+#include "lua.hpp"
 
 #include <unordered_map>
 #include <unordered_set>
@@ -312,11 +313,21 @@ public:
 protected:
     std::unique_ptr<DebugBatch> Debug;
     ComPtr<ID3D11ShaderResourceView> Iris;
-
-    Registry World;
     std::unique_ptr<Physics> Phys;
 
+    Registry World;
     Entity Player{};
+
+    lua_State* L;
+    static int la_print(lua_State *L)
+    {
+        std::cout << "Hello World\n";
+        return 0;
+    }
+    static constexpr luaL_Reg lalib[] = {
+        { "print", la_print },
+        { nullptr, nullptr },
+    };
 
     void InitScene() override
     {
@@ -325,6 +336,15 @@ protected:
         CreateWICTextureFromFile(Device, nullptr, _T("Resource/IRIS.PNG"), nullptr, &Iris);
 
         Phys = std::make_unique<Physics>(World, Timer);
+
+        L = luaL_newstate();
+        luaL_newlib(L, lalib);
+        lua_setglobal(L, "la");
+
+        lua_getglobal(L, "la");
+        lua_getfield(L, -1, "print");
+        lua_pcall(L, 0, 0, 1);
+        lua_pop(L, 1);
 
         auto ground1 = World.create();
         auto ground2 = World.create();
