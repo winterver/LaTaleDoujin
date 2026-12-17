@@ -1,8 +1,6 @@
 ﻿#include "D3D11Application.h"
 #include <cassert>
 
-using namespace DirectX;
-
 static LRESULT WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     switch (msg)
@@ -11,8 +9,8 @@ static LRESULT WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
         PostQuitMessage(0);
         return 0;
 
-        // The WM_MENUCHAR message is sent when a menu is active and the user presses 
-        // a key that does not correspond to any mnemonic or accelerator key. 
+        // The WM_MENUCHAR message is sent when a menu is active and the user presses
+        // a key that does not correspond to any mnemonic or accelerator key.
     case WM_MENUCHAR:
         // Make it never beep
         return MAKELRESULT(0, MNC_CLOSE);
@@ -98,7 +96,7 @@ bool D3D11Application::InitWindow()
     WNDCLASS wc = { };
     wc.style = CS_HREDRAW | CS_VREDRAW;
     wc.hInstance = GetModuleHandle(NULL);
-    wc.lpszClassName = L"D3D11Application";
+    wc.lpszClassName = _T("D3D11Application");
     wc.lpfnWndProc = WndProc;
 
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
@@ -133,7 +131,7 @@ bool D3D11Application::InitDirect3D()
     HRESULT hr;
     UINT createDeviceFlags = 0;
 
-#if defined(_DEBUG)  
+#if defined(_DEBUG)
     createDeviceFlags = D3D11_CREATE_DEVICE_DEBUG;
 #endif
 
@@ -260,17 +258,17 @@ bool D3D11Application::InitDirect3D()
     // Disable Alt+Enter toggle fullscreen.
     dxgiFactory1->MakeWindowAssociation(hWnd, DXGI_MWA_NO_ALT_ENTER | DXGI_MWA_NO_WINDOW_CHANGES);
 
-    Resize();
+    OnResize();
 
-    Keyboard = make_unique<DXKeyboard>();
-    Tracker = make_unique<DXTracker>();
-    Mouse = make_unique<DXMouse>();
+    Keyboard = std::make_unique<DXKeyboard>();
+    Tracker = std::make_unique<DXTracker>();
+    Mouse = std::make_unique<DXMouse>();
     Mouse->SetWindow(hWnd);
 
     return true;
 }
 
-void D3D11Application::Resize()
+void D3D11Application::OnResize()
 {
     assert(Context);
     assert(Device);

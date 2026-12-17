@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include <Windows.h>
+#include "framework.h"
 
 class SysTimer
 {
@@ -22,4 +22,3 @@ public:
     const INT64& Interval = Interval_;
     const float& DeltaTime = DeltaTime_;
 };
-

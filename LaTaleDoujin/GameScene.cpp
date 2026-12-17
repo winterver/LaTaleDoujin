@@ -1,7 +1,5 @@
 ﻿#include "GameScene.h"
 
-using namespace DirectX;
-
 GameScene::GameScene(GameApplication* game)
     : Timer(&game->Timer)
     , Device(game->Device.Get())
@@ -12,8 +10,8 @@ GameScene::GameScene(GameApplication* game)
     , Keyboard(game->Keyboard.get())
     , Tracker(game->Tracker.get())
     , Mouse(game->Mouse.get())
-    , CommonStates(make_unique<DXCommonStates>(Device))
-    , SpriteBatch(make_unique<DXSpriteBatch>(Context))
+    , CommonStates(std::make_unique<DXCommonStates>(Device))
+    , SpriteBatch(std::make_unique<DXSpriteBatch>(Context))
 {
 }
 

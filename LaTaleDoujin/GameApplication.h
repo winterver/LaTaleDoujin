@@ -16,7 +16,7 @@ public:
     using D3D11Application::Run;
 
 protected:
-    void ChangeScene(unique_ptr<GameScene> scene);
+    void ChangeScene(std::unique_ptr<GameScene> scene);
 
     virtual void InitScene() override;
     virtual void UpdateScene() override;
@@ -27,9 +27,8 @@ protected:
     using D3D11Application::EnableMsaa;
 
 private:
-    unique_ptr<GameScene> CurrentScene;
-    unique_ptr<GameScene> NextScene;
-    unique_ptr<std::thread> Loader;
+    std::unique_ptr<GameScene> CurrentScene;
+    std::unique_ptr<GameScene> NextScene;
+    std::unique_ptr<std::thread> Loader;
     bool Finished{};
 };
-

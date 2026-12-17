@@ -1,19 +1,16 @@
 ﻿#include "GameApplication.h"
 #include "GameScene.h"
+#include "DebugBatch.h"
 #include <WICTextureLoader.h>
-#include <SimpleMath.h>
 
 #include "entt.hpp"
-#include "DebugBatch.h"
 
 #include <unordered_map>
 #include <unordered_set>
 #include <iostream>
 #include <ctime>
-#include <tchar.h>
 
 using namespace DirectX;
-using namespace DirectX::SimpleMath;
 
 using Registry = entt::registry;
 using Entity = entt::entity;
@@ -313,21 +310,21 @@ public:
     TestScene(GameApplication* game) : GameScene(game) { }
 
 protected:
-    unique_ptr<DebugBatch> Debug;
+    std::unique_ptr<DebugBatch> Debug;
     ComPtr<ID3D11ShaderResourceView> Iris;
 
     Registry World;
-    unique_ptr<Physics> Phys;
+    std::unique_ptr<Physics> Phys;
 
     Entity Player{};
 
     void InitScene() override
     {
-        Debug = make_unique<DebugBatch>(Device);
+        Debug = std::make_unique<DebugBatch>(Device);
 
         CreateWICTextureFromFile(Device, nullptr, _T("Resource/IRIS.PNG"), nullptr, &Iris);
 
-        Phys = make_unique<Physics>(World, Timer);
+        Phys = std::make_unique<Physics>(World, Timer);
 
         auto ground1 = World.create();
         auto ground2 = World.create();
@@ -492,7 +489,7 @@ private:
     void InitScene() override
     {
         GameApplication::InitScene();
-        ChangeScene(make_unique<TestScene>(this));
+        ChangeScene(std::make_unique<TestScene>(this));
     }
 };
 

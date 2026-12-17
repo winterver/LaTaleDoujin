@@ -1,15 +1,6 @@
 ﻿#pragma once
-#include <Windows.h>
-#include <d3d11_1.h>
-#include "utility.h"
+#include "framework.h"
 #include "SysTimer.h"
-#include <Keyboard.h>
-#include <Mouse.h>
-
-using DXKeyboard = DirectX::Keyboard;
-using DXMouse = DirectX::Mouse;
-using DXKey = DXKeyboard::Keys;
-using DXTracker = DXKeyboard::KeyboardStateTracker;
 
 class D3D11Application
 {
@@ -23,7 +14,7 @@ public:
 private:
     bool InitWindow();
     bool InitDirect3D();
-    void Resize();
+    void OnResize();
 
 protected:
     virtual void InitScene();
@@ -49,8 +40,7 @@ protected:
     ComPtr<ID3D11DepthStencilView> DepthStencilView;
     D3D11_VIEWPORT Viewport = { };
 
-    unique_ptr<DXKeyboard> Keyboard;
-    unique_ptr<DXTracker> Tracker;
-    unique_ptr<DXMouse> Mouse;
+    std::unique_ptr<DXKeyboard> Keyboard;
+    std::unique_ptr<DXTracker> Tracker;
+    std::unique_ptr<DXMouse> Mouse;
 };
-

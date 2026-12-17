@@ -1,5 +1,4 @@
 ﻿#include "DebugBatch.h"
-#include "utility.h"
 #include <d3dcompiler.h>
 
 using namespace DirectX;

@@ -1,7 +1,7 @@
 ﻿#include "SysTimer.h"
 #include <thread>
 
-static INT64 queryTime()
+static INT64 QueryTime()
 {
     LARGE_INTEGER counter;
     LARGE_INTEGER frequency;
@@ -35,7 +35,7 @@ void SysTimer::Tickrate(int tickrate)
 
 void SysTimer::Synchronize()
 {
-    LastTime = queryTime();
+    LastTime = QueryTime();
     TotalTime = LastTime;
 }
 
@@ -45,10 +45,10 @@ void SysTimer::Tick()
 
     while (true)
     {
-        INT64 remaining = TotalTime - queryTime();
+        INT64 remaining = TotalTime - QueryTime();
 
         if (remaining <= 2000000) {
-            while (queryTime() < TotalTime)
+            while (QueryTime() < TotalTime)
                 std::this_thread::yield();
             break;
         }
@@ -62,7 +62,7 @@ void SysTimer::Tick()
             WaitForSingleObject(Timer, INFINITE);
     }
 
-    INT64 now = queryTime();
+    INT64 now = QueryTime();
     DeltaTime_ = float((now - LastTime) / 1e9);
     LastTime = now;
 }

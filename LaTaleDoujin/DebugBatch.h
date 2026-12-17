@@ -1,10 +1,5 @@
 ﻿#pragma once
-#include <d3d11_1.h>
-#include "utility.h"
-#include <SimpleMath.h>
-#include <vector>
-
-using namespace DirectX::SimpleMath;
+#include "framework.h"
 
 class DebugBatch
 {
@@ -41,4 +36,3 @@ private:
     ComPtr<ID3D11Buffer> LineBuffer;
     ComPtr<ID3D11Buffer> SolidBuffer;
 };
-

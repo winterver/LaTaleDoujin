@@ -3,7 +3,7 @@
 
 GameApplication::~GameApplication() = default;
 
-void GameApplication::ChangeScene(unique_ptr<GameScene> scene)
+void GameApplication::ChangeScene(std::unique_ptr<GameScene> scene)
 {
     NextScene = std::move(scene);
 }
@@ -19,7 +19,7 @@ void GameApplication::UpdateScene()
     {
         if (!Loader)
         {
-            (Loader = make_unique<std::thread>([&] {
+            (Loader = std::make_unique<std::thread>([&] {
                 NextScene->InitScene();
                 Finished = true;
             }))->detach();

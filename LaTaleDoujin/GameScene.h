@@ -1,10 +1,5 @@
 ﻿#pragma once
 #include "GameApplication.h"
-#include <CommonStates.h>
-#include <SpriteBatch.h>
-
-using DXCommonStates = DirectX::CommonStates;
-using DXSpriteBatch = DirectX::SpriteBatch;
 
 class GameScene
 {
@@ -30,7 +25,6 @@ protected:
     DXTracker* const Tracker;
     DXMouse* const Mouse;
 
-    const unique_ptr<DXCommonStates> CommonStates;
-    const unique_ptr<DXSpriteBatch> SpriteBatch;
+    const std::unique_ptr<DXCommonStates> CommonStates;
+    const std::unique_ptr<DXSpriteBatch> SpriteBatch;
 };
-

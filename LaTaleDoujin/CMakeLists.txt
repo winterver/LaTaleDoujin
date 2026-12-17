@@ -25,7 +25,11 @@ add_executable(
     DebugBatch.cpp
     SysTimer.h
     SysTimer.cpp
-    utility.h
+    framework.h
+)
+target_precompile_headers(
+    LaTaleDoujin PRIVATE
+    framework.h
 )
 target_link_options(
     LaTaleDoujin PRIVATE
