@@ -307,7 +307,7 @@ private:
 class TestScene : public GameScene
 {
 public:
-    TestScene(GameApplication* game) : GameScene(game) { }
+    using GameScene::GameScene;
 
 protected:
     std::unique_ptr<DebugBatch> Debug;
