@@ -6,6 +6,10 @@ project(LaTaleDoujin)
 # mingw-w64-ucrt-x86_64-directxtk
 # mingw-w64-ucrt-x86_64-directxmath
 
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Debug)
+endif()
+
 find_package(DirectXTK)
 
 add_definitions(
@@ -26,6 +30,10 @@ add_executable(
     SysTimer.h
     SysTimer.cpp
     framework.h
+)
+set_target_properties(
+    LaTaleDoujin PROPERTIES
+    WIN32_EXECUTABLE "$<NOT:$<CONFIG:Debug>>"
 )
 target_precompile_headers(
     LaTaleDoujin PRIVATE
