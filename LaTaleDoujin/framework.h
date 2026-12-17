@@ -27,6 +27,7 @@ using Microsoft::WRL::ComPtr;
 #include <stdexcept>
 #include <memory>
 #include <vector>
+#include <string>
 
 inline std::string HrToString(HRESULT hr)
 {
