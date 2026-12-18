@@ -2,15 +2,13 @@ local maxjumps = 2
 local numjumps = 0
 local jumpforce = 600
 local speed = 400
-local wasground = false
 local wantleft = false
 local wantright = false
 
 local function reset()
     wantleft = false
     wantright = false
-    wasground = la.playeronground()
-    if wasground then
+    if la.playeronground() then
         numjumps = 0
     end
 end
@@ -39,7 +37,7 @@ local function jump(zerox)
         if numjumps ~= 0 then
             la.setplayervelx(0)
         end
-    else
+    elseif numjumps == 0 then
         local dir = 0
         if wantright then dir = 1 end
         if wantleft then dir = -1 end

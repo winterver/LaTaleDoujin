@@ -4,7 +4,7 @@
 #include <WICTextureLoader.h>
 
 #include "entt.hpp"
-#include "lua.hpp"
+#include <lua.hpp>
 
 #include <unordered_map>
 #include <unordered_set>
@@ -36,15 +36,15 @@ struct Endpoint
     Entity ID;
     float Width;
 
-    Endpoint(Registry& world, Entity id, bool bStart)
+    Endpoint(Registry& world, Entity id, bool start)
     {
         this->ID = id;
-        Width = bStart ? 0 : world.get<Collider>(id).x;
+        Width = start ? 0 : world.get<Collider>(id).x;
     }
 
     bool Start()
     {
-        return bool(Width);
+        return !Width;
     }
 
     float Get(Registry& world, float delta)
@@ -397,16 +397,12 @@ protected:
         Phys = std::make_unique<Physics>(World, Timer);
 
         L = luaL_newstate();
-        //luaL_openlibs(L);
         luaL_newlib(L, lalib);
+        lua_pushlightuserdata(L, this);
+        lua_setfield(L, -2, "_userdata");
         lua_setglobal(L, "la");
 
-        lua_getglobal(L, "la");
-        lua_pushlightuserdata(L, this);
-        luaL_dofile(L, "Resource/player.lua");
-        lua_setfield(L, -3, "_player");
-        lua_setfield(L, -2, "_userdata");
-        lua_pop(L, 1);
+        luaL_dofile(L, "Resource/player.lua"); // #1
 
         auto ground1 = World.create();
         auto ground2 = World.create();
@@ -476,10 +472,8 @@ protected:
 
     void UpdateScene() override
     {
-        lua_getglobal(L, "la");
-        lua_getfield(L, -1, "_player");
+        lua_pushvalue(L, 1); // #1
         lua_pcall(L, 0, 0, 0);
-        lua_pop(L, 1);
 
         float delta = Timer->DeltaTime;
 
