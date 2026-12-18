@@ -10,6 +10,7 @@
 #include <unordered_set>
 #include <iostream>
 #include <ctime>
+#include <chrono>
 
 using namespace DirectX;
 
@@ -133,15 +134,21 @@ private:
 
         Active.clear();
 
+        auto b = std::chrono::high_resolution_clock::now();
+        auto a = b - b;
+
         for (auto& e : Endpoints)
         {
             if (e.Start())
             {
                 for (auto o : Active)
                 {
-                    // WARN: all_of is slow on first call
-                    bool eMobile = World.all_of<Velocity>(e.ID);
-                    bool oMobile = World.all_of<Velocity>(o);
+                    // WARN: in entt, any functions that check existence of components is SLOW
+                    // TODO: drop entt!
+                    auto t = std::chrono::high_resolution_clock::now();
+                    auto eMobile = World.try_get<Velocity>(e.ID);
+                    auto oMobile = World.try_get<Velocity>(o);
+                    a += std::chrono::high_resolution_clock::now() - t;
 
                     if (eMobile == oMobile)
                         continue;
@@ -158,6 +165,8 @@ private:
                 Active.erase(e.ID);
             }
         }
+
+        std::cout << a << "\n";
 
         return Pairs;
     }
