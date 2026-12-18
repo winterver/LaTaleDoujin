@@ -87,6 +87,11 @@ public:
         {
             UpdateEntityCollision(mobile, others);
         }
+
+        for (auto& [mobile, others] : Broadphase())
+        {
+            UpdateEntityGround(mobile, others);
+        }
     }
 
 private:
@@ -191,6 +196,21 @@ private:
         auto& pos = World.get<Position>(mobile);
         auto& vel = World.get<Velocity>(mobile);
         pos += reject(vel, normal) * time * delta;
+    }
+
+    void UpdateEntityGround(Entity mobile, std::vector<Entity>& others)
+    {
+        for (auto statik : others)
+        {
+            Vector2 tmp;
+            float time2 = SweptAABB(GetAABB(mobile), GetAABB(statik), Vector2(0, 100), tmp);
+            if (Gravity* g = World.try_get<Gravity>(mobile))
+            {
+                auto& vel = World.get<Velocity>(mobile);
+                g->Ground = vel.y >= 0 && !time2 && tmp.y < 0;
+                if (g->Ground) { vel = Vector2(); break; }
+            }
+        }
     }
 
 private:
@@ -319,13 +339,52 @@ protected:
     Entity Player{};
 
     lua_State* L;
-    static int la_print(lua_State *L)
+    static TestScene* userdata(lua_State* L)
     {
-        std::cout << "Hello World\n";
+        lua_getglobal(L, "la");
+        lua_getfield(L, -1, "_userdata");
+        auto t = (TestScene*)lua_touserdata(L, -1);
+        lua_pop(L, 2);
+        return t;
+    }
+    static int la_keydown(lua_State* L)
+    {
+        auto t = userdata(L);
+        DXKey key = (DXKey)lua_tointeger(L, -1);
+        lua_pushboolean(L, t->Keyboard->GetState().IsKeyDown(key));
+        return 1;
+    }
+    static int la_keyhit(lua_State* L)
+    {
+        auto t = userdata(L);
+        DXKey key = (DXKey)lua_tointeger(L, -1);
+        lua_pushboolean(L, t->Tracker->IsKeyPressed(key));
+        return 1;
+    }
+    static int la_playeronground(lua_State* L)
+    {
+        auto t = userdata(L);
+        lua_pushboolean(L, t->World.get<Gravity>(t->Player).Ground);
+        return 1;
+    }
+    static int la_setplayervelx(lua_State* L)
+    {
+        auto t = userdata(L);
+        t->World.get<Velocity>(t->Player).x = lua_tonumber(L, -1);
+        return 0;
+    }
+    static int la_setplayervely(lua_State* L)
+    {
+        auto t = userdata(L);
+        t->World.get<Velocity>(t->Player).y = lua_tonumber(L, -1);
         return 0;
     }
     static constexpr luaL_Reg lalib[] = {
-        { "print", la_print },
+        { "keydown", la_keydown },
+        { "keyhit", la_keyhit },
+        { "playeronground", la_playeronground },
+        { "setplayervelx", la_setplayervelx },
+        { "setplayervely", la_setplayervely },
         { nullptr, nullptr },
     };
 
@@ -338,12 +397,15 @@ protected:
         Phys = std::make_unique<Physics>(World, Timer);
 
         L = luaL_newstate();
+        //luaL_openlibs(L);
         luaL_newlib(L, lalib);
         lua_setglobal(L, "la");
 
         lua_getglobal(L, "la");
-        lua_getfield(L, -1, "print");
-        lua_pcall(L, 0, 0, 1);
+        lua_pushlightuserdata(L, this);
+        luaL_dofile(L, "Resource/player.lua");
+        lua_setfield(L, -3, "_player");
+        lua_setfield(L, -2, "_userdata");
         lua_pop(L, 1);
 
         auto ground1 = World.create();
@@ -414,14 +476,10 @@ protected:
 
     void UpdateScene() override
     {
-        /*
-        player_->Update();
-        if (mGame->IsKeyDown(Key::Right)) { player_->MoveRight(); }
-        if (mGame->IsKeyDown(Key::Left)) { player_->MoveLeft(); }
-        if (mGame->IsKeyHit(Key::Space)) { player_->Jump(mGame->IsKeyDown(Key::Down)); }
-
-        mPhysicsSystem->Update(Timer()->DeltaTime());
-        */
+        lua_getglobal(L, "la");
+        lua_getfield(L, -1, "_player");
+        lua_pcall(L, 0, 0, 0);
+        lua_pop(L, 1);
 
         float delta = Timer->DeltaTime;
 
@@ -429,7 +487,8 @@ protected:
             [=] (auto& velocity, auto& gravity) {
                 if (!gravity.Ground)
                     velocity += Vector2(0, 1000) * delta;
-                velocity.Clamp(Vector2(), Vector2(1000, 2000));
+                auto v = Vector2(1000, 2000);
+                velocity.Clamp(-v, v);
             }
         );
 
