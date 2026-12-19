@@ -2,11 +2,18 @@
 #include <tuple>
 #include <vector>
 #include <type_traits>
+#include <ranges>
 #include <cstddef>
 #include <cstdint>
 
 class SparseSet
 {
+    template<class... Ts>
+    friend class Registry2;
+
+    template<class T>
+    friend class ComponentSet;
+
 public:
     void Insert(int id, int index) {
         if (id >= Sparse.size()) {
@@ -44,6 +51,9 @@ private:
 template<class T>
 class ComponentSet
 {
+    template<class... Ts>
+    friend class Registry2;
+
 public:
     template<class... Args>
     void Add(int id, Args&&... args)
@@ -56,6 +66,10 @@ public:
         int index = Map.Remove(id);
         std::swap(Components[index], Components.back());
         Components.pop_back();
+    }
+
+    T& Get(int id) {
+        return Map.Dense[Map.Sparse[id]];
     }
 
 private:
@@ -84,9 +98,9 @@ public:
     {
         if (Exists(id))
         {
-            Signs[id] = nil;
-            Reusable.push_back(id);
             (Remove<Ts>(id), ...);
+            Reusable.push_back(id);
+            Signs[id] = nil;
             return true;
         }
         return false;
@@ -102,8 +116,7 @@ public:
     {
         if (Register<T>(id))
         {
-            std::get<ComponentSet<T>>(Sets)
-                .Add(id, std::forward<Args>(args)...);
+            GetSet<T>().Add(id, std::forward<Args>(args)...);
             return true;
         }
         return false;
@@ -114,8 +127,7 @@ public:
     {
         if (Unregister<T>(id))
         {
-            std::get<ComponentSet<T>>(Sets)
-                .Remove(id);
+            GetSet<T>().Remove(id);
             return true;
         }
         return false;
@@ -125,7 +137,28 @@ public:
     bool Has(int id)
     {
         if (!Exists(id)) return false;
-        return Signs[id] & GetBit<T>();
+        return Signs[id] & Bit<T>;
+    }
+
+    template<class T>
+    T& Get(int id)
+    {
+        return GetSet<T>().Get(id);
+    }
+
+    template<class... Ts2>
+    auto View(std::size_t exmask = 0)
+    {
+        std::size_t mask = (Bit<Ts2> | ...);
+
+        SparseSet* sets[] = { &GetSet<Ts2>().Map... };
+        SparseSet* driver = sets[0];
+        for (auto* set : sets) { if (set->Dense.size() < driver->Dense.size()) { driver = set; } }
+
+        return driver->Dense
+            | std::views::filter([this, mask] (int id) { return (Signs[id] & mask) == mask; })
+            | std::views::filter([this, exmask] (int id) { return (Signs[id] & exmask) != exmask; })
+            | std::views::transform([this] (int id) { return std::make_tuple(id, GetSet<Ts2>().Get(id)...); });
     }
 
 private:
@@ -142,10 +175,8 @@ private:
             1 + Index<T, Ts2...>::value> {};
 
     template<class T>
-    static constexpr std::size_t GetBit()
-    {
-        return 1 << Index<T, Ts...>::value;
-    }
+    static constexpr std::size_t Bit =
+        (1 << Index<T, Ts...>::value);
 
     template<class T>
     bool Register(int id)
@@ -154,7 +185,7 @@ private:
         {
             return false;
         }
-        Signs[id] |= GetBit<T>();
+        Signs[id] |= Bit<T>;
         return true;
     }
 
@@ -163,11 +194,21 @@ private:
     {
         if (Has<T>(id))
         {
-            Signs[id] &= ~GetBit<T>();
+            Signs[id] &= ~Bit<T>;
             return true;
         }
         return false;
     }
+
+    template<class T>
+    ComponentSet<T>& GetSet()
+    {
+        return std::get<ComponentSet<T>>(Sets);
+    }
+
+public:
+    template<class... Ts2>
+    static constexpr std::size_t Exclude = (Bit<Ts2> | ...);
 
 private:
     static constexpr int N = sizeof...(Ts);
@@ -189,3 +230,5 @@ private:
     std::vector<int> Reusable;
     std::tuple<ComponentSet<Ts>...> Sets;
 };
+
+// TODO: Embed generation number in id

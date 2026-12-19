@@ -20,6 +20,7 @@ int main()
         world.Add<C>(e);
         world.Add<D>(e);
         world.Add<E>(e);
+        world.Delete(e);
     }
     system("pause");
 }
