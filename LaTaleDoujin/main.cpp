@@ -4,19 +4,16 @@
 #include "DebugBatch.h"
 #include <WICTextureLoader.h>
 
-#include "entt.hpp"
+#include "Registry.h"
 #include <lua.hpp>
 
 #include <unordered_map>
 #include <unordered_set>
+#include <algorithm>
 #include <iostream>
 #include <ctime>
 
 using namespace DirectX;
-
-using Registry = entt::registry;
-using Entity = entt::entity;
-using entt::exclude;
 
 struct Position : Vector2 { using Vector2::Vector2; };
 struct Velocity : Vector2 { using Vector2::Vector2; };
@@ -32,6 +29,18 @@ struct Sprite {
     float LayerDepth{};
 };
 
+using Entity = int;
+using Registry = Registry2<
+    Position,
+    Velocity,
+    Collider,
+    DebugBox,
+    Oneway,
+    Gravity,
+    Player,
+    Sprite
+>;
+
 struct Endpoint
 {
     Entity ID;
@@ -40,7 +49,7 @@ struct Endpoint
     Endpoint(Registry& world, Entity id, bool start)
     {
         this->ID = id;
-        Width = start ? 0 : world.get<Collider>(id).x;
+        Width = start ? 0 : world.Get<Collider>(id).x;
     }
 
     bool Start()
@@ -50,11 +59,11 @@ struct Endpoint
 
     float Get(Registry& world, float delta)
     {
-        auto pos = world.get<Position>(ID);
-        if (!world.all_of<Velocity>(ID))
+        auto& pos = world.Get<Position>(ID);
+        if (!world.Has<Velocity>(ID))
             return pos.x + Width;
 
-        float x = world.get<Velocity>(ID).x * delta;
+        float x = world.Get<Velocity>(ID).x * delta;
         if ((x < 0 && Start()) || (x > 0 && !Start()))
             return pos.x + Width + x;
         return pos.x + Width;
@@ -72,7 +81,7 @@ public:
         Endpoints.push_back(Endpoint(World, id, true));
         Endpoints.push_back(Endpoint(World, id, false));
 
-        if (World.all_of<Velocity>(id))
+        if (World.Has<Velocity>(id))
             Pairs[id] = {};
     }
 
@@ -142,8 +151,8 @@ private:
                 {
                     // WARN: in entt, any functions that check existence of components is SLOW
                     // TODO: drop entt!
-                    auto eMobile = World.try_get<Velocity>(e.ID);
-                    auto oMobile = World.try_get<Velocity>(o);
+                    auto eMobile = World.Has<Velocity>(e.ID);
+                    auto oMobile = World.Has<Velocity>(o);
 
                     if (eMobile == oMobile)
                         continue;
@@ -174,8 +183,8 @@ private:
         for (auto statik : others)
         {
             Vector2 tmp;
-            float time2 = SweptAABB(GetAABB(mobile), GetAABB(statik), World.get<Velocity>(mobile) * delta, tmp);
-            if (tmp.y >= 0 && World.all_of<Oneway>(statik)) continue;
+            float time2 = SweptAABB(GetAABB(mobile), GetAABB(statik), World.Get<Velocity>(mobile) * delta, tmp);
+            if (tmp.y >= 0 && World.Has<Oneway>(statik)) continue;
 
             if (time2)
                 time = std::min(time2, time);
@@ -189,14 +198,14 @@ private:
             for (auto statik : others)
             {
                 Vector2 tmp;
-                float time2 = SweptAABB(GetAABB(mobile), GetAABB(statik), reject(World.get<Velocity>(mobile), normal) * delta, tmp);
-                if (tmp.y >= 0 && World.all_of<Oneway>(statik)) continue;
+                float time2 = SweptAABB(GetAABB(mobile), GetAABB(statik), reject(World.Get<Velocity>(mobile), normal) * delta, tmp);
+                if (tmp.y >= 0 && World.Has<Oneway>(statik)) continue;
                 time = std::min(time2, time);
             }
         }
 
-        auto& pos = World.get<Position>(mobile);
-        auto& vel = World.get<Velocity>(mobile);
+        auto& pos = World.Get<Position>(mobile);
+        auto& vel = World.Get<Velocity>(mobile);
         pos += reject(vel, normal) * time * delta;
     }
 
@@ -206,11 +215,12 @@ private:
         {
             Vector2 tmp;
             float time2 = SweptAABB(GetAABB(mobile), GetAABB(statik), Vector2(0, 100), tmp);
-            if (Gravity* g = World.try_get<Gravity>(mobile))
+            if (World.Has<Gravity>(mobile))
             {
-                auto& vel = World.get<Velocity>(mobile);
-                g->Ground = vel.y >= 0 && !time2 && tmp.y < 0;
-                if (g->Ground) { vel = Vector2(); break; }
+                auto& g = World.Get<Gravity>(mobile);
+                auto& vel = World.Get<Velocity>(mobile);
+                g.Ground = vel.y >= 0 && !time2 && tmp.y < 0;
+                if (g.Ground) { vel = Vector2(); break; }
             }
         }
     }
@@ -316,8 +326,8 @@ private:
 
     AABB GetAABB(Entity id)
     {
-        auto& pos = World.get<Position>(id);
-        auto& col = World.get<Collider>(id);
+        auto& pos = World.Get<Position>(id);
+        auto& col = World.Get<Collider>(id);
         return AABB{pos.x, pos.y, col.x, col.y};
     }
 
@@ -366,19 +376,19 @@ protected:
     static int la_playeronground(lua_State* L)
     {
         auto t = userdata(L);
-        lua_pushboolean(L, t->World.get<Gravity>(t->Player).Ground);
+        lua_pushboolean(L, t->World.Get<Gravity>(t->Player).Ground);
         return 1;
     }
     static int la_setplayervelx(lua_State* L)
     {
         auto t = userdata(L);
-        t->World.get<Velocity>(t->Player).x = lua_tonumber(L, -1);
+        t->World.Get<Velocity>(t->Player).x = lua_tonumber(L, -1);
         return 0;
     }
     static int la_setplayervely(lua_State* L)
     {
         auto t = userdata(L);
-        t->World.get<Velocity>(t->Player).y = lua_tonumber(L, -1);
+        t->World.Get<Velocity>(t->Player).y = lua_tonumber(L, -1);
         return 0;
     }
     static constexpr luaL_Reg lalib[] = {
@@ -406,61 +416,63 @@ protected:
 
         luaL_dofile(L, "Resource/player.lua"); // #1
 
-        auto ground1 = World.create();
-        auto ground2 = World.create();
-        auto ground3 = World.create();
-        auto ground4 = World.create();
-        World.emplace<Position>(ground1, Position(0, 825));
-        World.emplace<Position>(ground2, Position(800, 660));
-        World.emplace<Position>(ground3, Position(1200, 50));
-        World.emplace<Position>(ground4, Position(-10, 0));
-        World.emplace<Collider>(ground1, Collider(1600, 50));
-        World.emplace<Collider>(ground2, Collider(800, 90));
-        World.emplace<Collider>(ground3, Collider(50, 800));
-        World.emplace<Collider>(ground4, Collider(10, 900));
-        World.emplace<DebugBox>(ground1, true);
-        World.emplace<DebugBox>(ground2);
-        World.emplace<DebugBox>(ground3);
-        World.emplace<Oneway>(ground2);
+        auto ground1 = World.New();
+        auto ground2 = World.New();
+        auto ground3 = World.New();
+        auto ground4 = World.New();
+        World.Add<Position>(ground1, Position(0, 825));
+        World.Add<Position>(ground2, Position(800, 660));
+        World.Add<Position>(ground3, Position(1200, 50));
+        World.Add<Position>(ground4, Position(-10, 0));
+        World.Add<Collider>(ground1, Collider(1600, 50));
+        World.Add<Collider>(ground2, Collider(800, 90));
+        World.Add<Collider>(ground3, Collider(50, 800));
+        World.Add<Collider>(ground4, Collider(10, 900));
+        World.Add<DebugBox>(ground1, true);
+        World.Add<DebugBox>(ground2);
+        World.Add<DebugBox>(ground3);
+        World.Add<Oneway>(ground2);
 
         for (int i = 0; i < 1000; i++)
         {
-            auto e = World.create();
-            World.emplace<Position>(e, Position(-800, 0));
-            World.emplace<Collider>(e, Collider(1, 1));
+            auto e = World.New();
+            World.Add<Position>(e, Position(-800, 0));
+            World.Add<Collider>(e, Collider(1, 1));
         }
 
-        auto iris1 = World.create();
-        auto iris2 = World.create();
-        World.emplace<Position>(iris1, Position(0, 0));
-        World.emplace<Position>(iris2, Position(100, 100));
-        World.emplace<Sprite>(iris1, Iris.Get());
-        World.emplace<Sprite>(iris2, Iris.Get());
+        auto iris1 = World.New();
+        auto iris2 = World.New();
+        World.Add<Position>(iris1, Position(0, 0));
+        World.Add<Position>(iris2, Position(100, 100));
+        World.Add<Sprite>(iris1, Iris.Get());
+        World.Add<Sprite>(iris2, Iris.Get());
 
-        Player = World.create();
-        World.emplace<Position>(Player, Position(200, -450));
-        World.emplace<Collider>(Player, Collider(64, 150));
-        World.emplace<Velocity>(Player);
-        World.emplace<DebugBox>(Player);
-        World.emplace<Gravity>(Player);
-        World.emplace<::Player>(Player);
+        Player = World.New();
+        World.Add<Position>(Player, Position(200, -450));
+        World.Add<Collider>(Player, Collider(64, 150));
+        World.Add<Velocity>(Player);
+        World.Add<DebugBox>(Player);
+        World.Add<Gravity>(Player);
+        World.Add<::Player>(Player);
 
         // build scene vertices
-        World.view<Position, Collider, DebugBox>(exclude<Velocity>).each(
-            [&] (const auto& id, const auto& position, const auto& size, const auto& debug)
-            {
-                auto one = World.all_of<Oneway>(id);
-                auto color = one ? Vector4(0, 0, 1, 1) : Vector4(1, 1, 1, 1);
-                if (debug.Solid)
-                    Debug->PutSolidRect(position, size, color);
-                else
-                    Debug->PutHollowRect(position, size, color);
-            }
-        );
+        for (auto id : World.View<Position, Collider, DebugBox>(Registry::Exclude<Velocity>))
+        {
+            auto& position = World.Get<Position>(id);
+            auto& size = World.Get<Collider>(id);
+            auto& debug = World.Get<DebugBox>(id);
+
+            auto one = World.Has<Oneway>(id);
+            auto color = one ? Vector4(0, 0, 1, 1) : Vector4(1, 1, 1, 1);
+            if (debug.Solid)
+                Debug->PutSolidRect(position, size, color);
+            else
+                Debug->PutHollowRect(position, size, color);
+        }
         Debug->UpdateScene();
 
         // build endpoints
-        for (auto id : World.view<Position, Collider>())
+        for (auto id : World.View<Position, Collider>())
         {
             Phys->AddEntity(id);
         }
@@ -479,20 +491,33 @@ protected:
 
         float delta = Timer->DeltaTime;
 
-        World.view<Velocity, Gravity>().each(
-            [=] (auto& velocity, auto& gravity) {
+        /*
+        World.View<Velocity, Gravity>().each(
+            [delta] (auto& velocity, auto& gravity) {
                 if (!gravity.Ground)
                     velocity += Vector2(0, 1000) * delta;
                 auto v = Vector2(1000, 2000);
                 velocity.Clamp(-v, v);
             }
         );
+        */
+        for (auto id : World.View<Velocity, Gravity>())
+        {
+            auto& velocity = World.Get<Velocity>(id);
+            auto& gravity = World.Get<Gravity>(id);
 
-        World.view<Position, Velocity>(exclude<Collider>).each(
-            [=] (auto& position, auto& velocity) {
-                position += velocity * delta;
-            }
-        );
+            if (!gravity.Ground)
+                velocity += Vector2(0, 1000) * delta;
+            auto v = Vector2(1000, 2000);
+            velocity.Clamp(-v, v);
+        }
+
+        for (auto id : World.View<Position, Velocity>(Registry::Exclude<Collider>))
+        {
+            auto& position = World.Get<Position>(id);
+            auto& velocity = World.Get<Velocity>(id);
+            position += velocity * delta;
+        }
 
         Phys->UpdateCollision();
     }
@@ -511,8 +536,8 @@ protected:
         float x = cx * cos(a) - cy * sin(a);
         float y = cx * sin(a) + cy * cos(a);
 
-        auto& pos = World.get<Position>(Player);
-        auto& size = World.get<Collider>(Player);
+        auto& pos = World.Get<Position>(Player);
+        auto& size = World.Get<Collider>(Player);
 
         auto view = XMMatrixLookToLH(
             Vector3(pos + size/2) - Vector3(x, y, 0),
@@ -527,12 +552,12 @@ protected:
             CommonStates->CullNone(),
             nullptr, view);
 
-        World.view<Sprite, Position>().each(
-            [&] (const auto& sprite, const auto& position)
-            {
-                SpriteBatch->Draw(sprite.Image, position, nullptr, Colors::White, 0, Vector2(), 1, SpriteEffects_None, sprite.LayerDepth);
-            }
-        );
+        for (auto id : World.View<Sprite, Position>())
+        {
+            auto& sprite = World.Get<Sprite>(id);
+            auto& position = World.Get<Position>(id);
+            SpriteBatch->Draw(sprite.Image, position, nullptr, Colors::White, 0, Vector2(), 1, SpriteEffects_None, sprite.LayerDepth);
+        }
 
         SpriteBatch->End();
 
@@ -542,10 +567,10 @@ protected:
         Debug->DrawScene(view);
 
         // draw player and other moveable objects
-        for (auto& id : World.view<Position, Velocity, Collider, DebugBox>())
+        for (auto id : World.View<Position, Velocity, Collider, DebugBox>())
         {
-            auto& pos = World.get<Position>(id);
-            auto& size = World.get<Collider>(id);
+            auto& pos = World.Get<Position>(id);
+            auto& size = World.Get<Collider>(id);
             Debug->DrawHollowSprite(pos, size, Vector4(1, 1, 1, 1), 0, view);
         }
 

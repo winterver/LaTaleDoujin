@@ -69,7 +69,7 @@ public:
     }
 
     T& Get(int id) {
-        return Map.Dense[Map.Sparse[id]];
+        return Components[Map.Sparse[id]];
     }
 
 private:
@@ -157,8 +157,7 @@ public:
 
         return driver->Dense
             | std::views::filter([this, mask] (int id) { return (Signs[id] & mask) == mask; })
-            | std::views::filter([this, exmask] (int id) { return (Signs[id] & exmask) != exmask; })
-            | std::views::transform([this] (int id) { return std::make_tuple(id, GetSet<Ts2>().Get(id)...); });
+            | std::views::filter([this, exmask] (int id) { return !(Signs[id] & exmask); });
     }
 
 private:
