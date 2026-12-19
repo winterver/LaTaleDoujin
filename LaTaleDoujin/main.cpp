@@ -1,5 +1,6 @@
 ﻿#include "GameApplication.h"
 #include "GameScene.h"
+#include "Registry.h"
 #include "DebugBatch.h"
 #include <WICTextureLoader.h>
 

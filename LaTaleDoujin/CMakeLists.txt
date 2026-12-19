@@ -19,6 +19,7 @@ add_executable(
     GameApplication.cpp
     GameScene.h
     GameScene.cpp
+    Registry.h
     DebugBatch.h
     DebugBatch.cpp
     SysTimer.h
@@ -44,3 +45,5 @@ target_link_libraries(
     d3dcompiler
     lua
 )
+
+add_executable(benchmark benchmark.cpp Registry.h)
