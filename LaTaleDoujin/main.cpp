@@ -11,7 +11,6 @@
 #include <unordered_set>
 #include <algorithm>
 #include <iostream>
-#include <chrono>
 
 using namespace DirectX;
 
@@ -434,6 +433,8 @@ protected:
         for (int i = 0; i < 10000; i++)
         {
             auto e = World.New();
+            // massive objects overlapping together slows down Broadphase()
+            // so +i to avoid it.
             World.Add<Position>(e, Position(-18000+i, 0));
             World.Add<Collider>(e, Collider(1, 1));
         }
@@ -507,9 +508,7 @@ protected:
             position += velocity * delta;
         }
 
-        auto t = std::chrono::high_resolution_clock::now();
         Phys->UpdateCollision();
-        std::cout << std::chrono::high_resolution_clock::now() - t << "\n";
     }
 
     void DrawScene() override

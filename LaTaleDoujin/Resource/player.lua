@@ -37,7 +37,8 @@ local function jump(zerox)
         if numjumps ~= 0 then
             la.setplayervelx(0)
         end
-    elseif numjumps == 0 then
+    -- elseif numjumps == 0 then
+    else
         local dir = 0
         if wantright then dir = 1 end
         if wantleft then dir = -1 end
