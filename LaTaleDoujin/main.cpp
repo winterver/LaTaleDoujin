@@ -11,7 +11,6 @@
 #include <unordered_set>
 #include <algorithm>
 #include <iostream>
-#include <ctime>
 
 using namespace DirectX;
 
@@ -149,8 +148,6 @@ private:
             {
                 for (auto o : Active)
                 {
-                    // WARN: in entt, any functions that check existence of components is SLOW
-                    // TODO: drop entt!
                     auto eMobile = World.Has<Velocity>(e.ID);
                     auto oMobile = World.Has<Velocity>(o);
 
@@ -491,16 +488,6 @@ protected:
 
         float delta = Timer->DeltaTime;
 
-        /*
-        World.View<Velocity, Gravity>().each(
-            [delta] (auto& velocity, auto& gravity) {
-                if (!gravity.Ground)
-                    velocity += Vector2(0, 1000) * delta;
-                auto v = Vector2(1000, 2000);
-                velocity.Clamp(-v, v);
-            }
-        );
-        */
         for (auto id : World.View<Velocity, Gravity>())
         {
             auto& velocity = World.Get<Velocity>(id);
