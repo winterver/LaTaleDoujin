@@ -27,7 +27,7 @@ struct Sprite {
 };
 
 using Entity = int;
-using Registry = Registry2<
+using Registry = Registry0<
     Position,
     Velocity,
     Collider,

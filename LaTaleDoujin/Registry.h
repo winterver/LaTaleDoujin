@@ -9,7 +9,7 @@
 class SparseSet
 {
     template<class... Ts>
-    friend class Registry2;
+    friend class Registry0;
 
     template<class T>
     friend class ComponentSet;
@@ -52,7 +52,7 @@ template<class T>
 class ComponentSet
 {
     template<class... Ts>
-    friend class Registry2;
+    friend class Registry0;
 
 public:
     template<class... Args>
@@ -78,7 +78,7 @@ private:
 };
 
 template<class... Ts>
-class Registry2
+class Registry0
 {
 public:
     int New()

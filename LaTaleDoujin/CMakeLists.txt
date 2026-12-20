@@ -42,5 +42,3 @@ target_link_libraries(
     d3dcompiler
     lua
 )
-
-add_executable(benchmark benchmark.cpp Registry.h)
