@@ -7,6 +7,8 @@
 #include <cstddef>
 #include <cstdint>
 
+#define CONTAINS 0
+
 class SparseSet
 {
     template<class... Ts>
@@ -18,7 +20,11 @@ class SparseSet
 public:
     void Insert(int id, int index) {
         if (id >= Sparse.size()) {
+#if CONTAINS
             Sparse.resize(id + 1, nil);
+#else
+            Sparse.resize(id + 1);
+#endif
         }
         Sparse[id] = index;
         if (index >= Dense.size()) {
@@ -33,21 +39,29 @@ public:
         Dense[index] = last;
         Dense.pop_back();
         Sparse[last] = index;
+#if CONTAINS
         Sparse[id] = nil;
+#endif
         return index;
     }
 
+#if CONTAINS
     bool Contains(int id) const
     {
         if (id >= Sparse.size()) return false;
         return Sparse[id] != nil;
     }
+#endif
 
 private:
+#if CONTAINS
     static constexpr int nil = -1;
+#endif
     std::vector<int> Sparse;
     std::vector<int> Dense;
 };
+
+#undef CONTAINS
 
 template<class T>
 class ComponentSet
