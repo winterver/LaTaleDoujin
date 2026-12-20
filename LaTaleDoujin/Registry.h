@@ -2,6 +2,7 @@
 #include <tuple>
 #include <vector>
 #include <type_traits>
+#include <algorithm>
 #include <ranges>
 #include <cstddef>
 #include <cstdint>
@@ -151,11 +152,11 @@ public:
     {
         std::size_t mask = (BitOf<Ts2> | ...);
 
-        SparseSet* sets[] = { &SetOf<Ts2>().Map... };
-        SparseSet* driver = sets[0];
-        for (auto* set : sets) { if (set->Dense.size() < driver->Dense.size()) { driver = set; } }
+        auto denses = { &SetOf<Ts2>().Map.Dense... };
+        auto driver = *std::ranges::min_element(denses,
+            [] (auto a, auto b) { return a->size() < b->size(); });
 
-        return driver->Dense
+        return (*driver)
             | std::views::filter([this, mask] (int id) { return (Signs[id] & mask) == mask; })
             | std::views::filter([this, exmask] (int id) { return !(Signs[id] & exmask); });
     }
