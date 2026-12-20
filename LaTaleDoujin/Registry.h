@@ -116,7 +116,7 @@ public:
     {
         if (Register<T>(id))
         {
-            GetSet<T>().Add(id, std::forward<Args>(args)...);
+            SetOf<T>().Add(id, std::forward<Args>(args)...);
             return true;
         }
         return false;
@@ -127,7 +127,7 @@ public:
     {
         if (Unregister<T>(id))
         {
-            GetSet<T>().Remove(id);
+            SetOf<T>().Remove(id);
             return true;
         }
         return false;
@@ -137,21 +137,21 @@ public:
     bool Has(int id)
     {
         if (!Exists(id)) return false;
-        return Signs[id] & Bit<T>;
+        return Signs[id] & BitOf<T>;
     }
 
     template<class T>
     T& Get(int id)
     {
-        return GetSet<T>().Get(id);
+        return SetOf<T>().Get(id);
     }
 
     template<class... Ts2>
     auto View(std::size_t exmask = 0)
     {
-        std::size_t mask = (Bit<Ts2> | ...);
+        std::size_t mask = (BitOf<Ts2> | ...);
 
-        SparseSet* sets[] = { &GetSet<Ts2>().Map... };
+        SparseSet* sets[] = { &SetOf<Ts2>().Map... };
         SparseSet* driver = sets[0];
         for (auto* set : sets) { if (set->Dense.size() < driver->Dense.size()) { driver = set; } }
 
@@ -174,7 +174,7 @@ private:
             1 + Index<T, Ts2...>::value> {};
 
     template<class T>
-    static constexpr std::size_t Bit =
+    static constexpr std::size_t BitOf =
         (1 << Index<T, Ts...>::value);
 
     template<class T>
@@ -184,7 +184,7 @@ private:
         {
             return false;
         }
-        Signs[id] |= Bit<T>;
+        Signs[id] |= BitOf<T>;
         return true;
     }
 
@@ -193,21 +193,21 @@ private:
     {
         if (Has<T>(id))
         {
-            Signs[id] &= ~Bit<T>;
+            Signs[id] &= ~BitOf<T>;
             return true;
         }
         return false;
     }
 
     template<class T>
-    ComponentSet<T>& GetSet()
+    ComponentSet<T>& SetOf()
     {
         return std::get<ComponentSet<T>>(Sets);
     }
 
 public:
     template<class... Ts2>
-    static constexpr std::size_t Exclude = (Bit<Ts2> | ...);
+    static constexpr std::size_t Exclude = (BitOf<Ts2> | ...);
 
 private:
     static constexpr int N = sizeof...(Ts);
