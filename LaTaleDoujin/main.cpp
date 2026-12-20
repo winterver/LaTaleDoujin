@@ -3,8 +3,6 @@
 #include "Registry.h"
 #include "DebugBatch.h"
 #include <WICTextureLoader.h>
-
-#include "Registry.h"
 #include <lua.hpp>
 
 #include <unordered_map>
