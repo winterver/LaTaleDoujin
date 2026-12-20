@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.5.1)
-project(Solution)
+project(LaTaleDoujin)
 
 # This CMakeLists.txt targets MSYS2 UCRT64/CLANG64 environment.
 # Dependencies:

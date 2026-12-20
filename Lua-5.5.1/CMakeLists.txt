@@ -1,6 +1,3 @@
-cmake_minimum_required(VERSION 4.5.1)
-project(Lua-5.5.1)
-
 add_library(
     lua STATIC
     lapi.c
