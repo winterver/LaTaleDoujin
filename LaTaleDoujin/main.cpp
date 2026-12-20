@@ -17,9 +17,8 @@ struct Velocity : Vector2 { using Vector2::Vector2; };
 struct Collider : Vector2 { using Vector2::Vector2; };
 struct DebugBox { bool Solid{}; };
 
-struct Oneway { int _Dummy; };
+struct Oneway { };
 struct Gravity { bool Ground{}; };
-struct Player {};
 
 struct Sprite {
     ID3D11ShaderResourceView* Image{};
@@ -34,7 +33,6 @@ using Registry = Registry0<
     DebugBox,
     Oneway,
     Gravity,
-    Player,
     Sprite
 >;
 
@@ -450,7 +448,6 @@ protected:
         World.Add<Velocity>(Player);
         World.Add<DebugBox>(Player);
         World.Add<Gravity>(Player);
-        World.Add<::Player>(Player);
 
         // build scene vertices
         for (auto id : World.View<Position, Collider, DebugBox>(Registry::Exclude<Velocity>))
