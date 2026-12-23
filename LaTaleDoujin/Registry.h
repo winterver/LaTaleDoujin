@@ -162,9 +162,9 @@ public:
     }
 
     template<class... Ts2>
-    auto View(std::size_t exmask = 0)
+    auto View(std::uint64_t exmask = 0)
     {
-        std::size_t mask = (BitOf<Ts2> | ...);
+        std::uint64_t mask = (BitOf<Ts2> | ...);
 
         auto denses = { &SetOf<Ts2>().Map.Dense... };
         auto driver = *std::ranges::min_element(denses,
@@ -189,7 +189,7 @@ private:
             1 + Index<T, Ts2...>::value> {};
 
     template<class T>
-    static constexpr std::size_t BitOf =
+    static constexpr std::uint64_t BitOf =
         (1 << Index<T, Ts...>::value);
 
     template<class T>
@@ -222,7 +222,7 @@ private:
 
 public:
     template<class... Ts2>
-    static constexpr std::size_t Exclude = (BitOf<Ts2> | ...);
+    static constexpr std::uint64_t Exclude = (BitOf<Ts2> | ...);
 
 private:
     static constexpr int N = sizeof...(Ts);

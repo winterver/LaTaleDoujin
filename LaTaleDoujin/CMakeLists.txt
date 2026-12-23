@@ -7,6 +7,11 @@ add_definitions(
     -D_UNICODE
     -DUNICODE
 )
+add_compile_options(
+    -Wall
+    -Wextra
+    -pedantic
+)
 add_executable(
     LaTaleDoujin
     main.cpp
